@@ -9,7 +9,7 @@ open CSwLMeta
 
 set_option verso.code.warnLineLength 100
 
-#doc (Manual) "Lógica de Primeira Ordem" =>
+#doc (Manual) "First-Order Logic" =>
 %%%
 tag := "fol"
 file := "FOL"
@@ -19,27 +19,27 @@ file := "FOL"
 namespace FOL
 ```
 
-# Introdução
+# Introduction
 %%%
 tag := "fol-intro"
 %%%
 
-Se usarmos lógica proposicional para formalizar a sentença "Toda maçã é vermelha", teremos uma letra proposicional, um átomo indivisível que não nos permitiria capturar a idéia do quantificador e da dependencia declarada entre as _coisas_ que são maçãs e a cor destas mesmas _coisas_. A lógica de predicados, também chamada lógica de primeira ordem (FOL, "first order logic") acrescenta os seguintes ingredientes a sintaxe da lógica proposicional:
+If we use propositional logic to formalize the sentence "Every apple is red", we would have a propositional letter, an indivisible atom that would not allow us to capture the idea of the quantifier and the declared dependency between the _things_ that are apples and the color of those same _things_. Predicate logic, also called first-order logic (FOL), adds the following ingredients to the syntax of propositional logic:
 
-* Termos para representar indivíduos de um domínio;
-* Proposições básicas serão predicados `n`-ários sobre termos;
-* Fórmulas universalmente quantificadas, `∀` seguido de variável e fórmula;
-* Fórmulas existencialmente quantificadas, `∃` seguido de variável e fórmula.
+* Terms to represent individuals of a domain;
+* Basic propositions will be `n`-ary predicates over terms;
+* Universally quantified formulas, `∀` followed by a variable and a formula;
+* Existentially quantified formulas, `∃` followed by a variable and a formula.
 
 
-# Sintaxe de FOL
+# Syntax of FOL
 %%%
 tag := "fol-syntax"
 %%%
 
-Nossa sintaxe terá dois elementos principais, *termos* e *fórmulas*. Como fizemos na seção {cref "pl-syntax"}[], nossa sintaxe será formalizada como tipos indutivos.
+Our syntax will have two main elements, *terms* and *formulas*. As we did in section {cref "pl-syntax"}[], our syntax will be formalized as inductive types.
 
-Os _termos_ podem ser variáveis ou funções aplicadas a outros termos. Uma variável carrega nome e um índice (lista de naturais usada para gerar "novas" variáveis a partir de uma dada variável):
+_Terms_ can be variables or functions applied to other terms. A variable carries a name and an index (a list of natural numbers used to generate "new" variables from a given variable):
 
 ```lean
 structure Variable where
@@ -60,16 +60,16 @@ def y : Variable := ⟨"y", []⟩
 def z : Variable := ⟨"z", []⟩
 ```
 
-A instrução `deriving Repr` gera, como no capítulo {cref "lean"}[], uma instância de {lean}`Repr`, que o `#eval` usa para exibir o valor como um termo Lean, mostrando sua estrutura. Para exibir uma variável na notação usual da lógica, implementamos também uma instância da classe {lean}`ToString`, que converte um valor em `String`. Quando um tipo tem as duas instâncias, `#eval` usa a de `Repr`; para ver a notação, escrevemos `#eval toString`. As cadeias `s!"…"` funcionam como as `f!"…"` do capítulo {cref "lean"}[], mas produzem uma `String`.
+The `deriving Repr` directive generates, as in chapter {cref "lean"}[], an instance of {lean}`Repr`, which `#eval` uses to display the value as a Lean term, showing its structure. To display a variable in the usual logic notation, we also implement an instance of the {lean}`ToString` class, which converts a value into a `String`. When a type has both instances, `#eval` uses the `Repr` one; to see the notation, we write `#eval toString`. The `s!"…"` strings work like the `f!"…"` ones from chapter {cref "lean"}[], but produce a `String`.
 
 ```lean
 #eval Variable.mk "x" [1]
 #eval toString <| Variable.mk "x" [1]
 ```
 
-No segundo `#eval`, o operador `<|`, que já usamos no capítulo {cref "lean"}[], aplica a função à sua esquerda a tudo o que está à sua direita e dispensa os parênteses.
+In the second `#eval`, the `<|` operator, which we already used in chapter {cref "lean"}[], applies the function on its left to everything on its right and avoids parentheses.
 
-Termos denotam objetos do domínio, e diferentes termos podem denotar um mesmo objeto como os termos `(5 + 3) × 4`, `8 × 4` e `32`. Para representar termos mais complexos que apenas variáveis, a solução é introduzir símbolos funcionais para as operações entre termos.
+Terms denote objects in the domain, and different terms can denote the same object, such as the terms `(5 + 3) × 4`, `8 × 4`, and `32`. To represent terms more complex than just variables, the solution is to introduce function symbols for operations between terms.
 
 ```lean
 inductive Term where
@@ -92,13 +92,13 @@ def tz : Term := .var z
 def tf : Term := .struct "f" [tx, .struct "g" [ty]]
 ```
 
-Constantes podem ser representadas como funções com aridade zero, ou seja, com a lista de argumentos vazia, {lean}`Term.struct "c" []`
+Constants can be represented as functions with zero arity, that is, with an empty list of arguments, {lean}`Term.struct "c" []`.
 
 :::dev "Alexandre (arademaker)"
 Nothing stopping us for using symbols with inconsistent arity, say `R[x,y]` and `R[x,y,z]` in the same formula. We could define a structure for holding the number and its arity (say `PredSymbol`) and implement a function for checking if a formula is well-formed.
 :::
 
-As *fórmulas* usarão os mesmos conectivos da lógica proposicional, mas acrescentaremos os quantificadores existencial e universal. O nome lógica de primeira ordem vem da idéia de que estamos quantificando sobre indivíduous de um domínio, objetos de primeira ordem. O tipo `Formula α` é parametrizado no tipo dos termos que preenchem os predicados. Se usarmos `Formula Variable` nossos termos são apenas variáveis. Se usarmos `Formula Term` temos nossa sintaxe completa com termos arbitrários.
+*Formulas* will use the same connectives as propositional logic, but we will add the existential and universal quantifiers. The name first-order logic comes from the idea that we are quantifying over individuals of a domain, first-order objects. The type `Formula α` is parameterized by the type of terms that fill the predicates. If we use `Formula Variable`, our terms are only variables. If we use `Formula Term`, we have our complete syntax with arbitrary terms.
 
 ```lean
 inductive Formula (α : Type) where
@@ -116,11 +116,11 @@ inductive Formula (α : Type) where
   deriving Repr
 ```
 
-A conjunção e a disjunção são binárias, e `top` e `bot` são construtores próprios, o mesmo que fizemos para as fórmulas proposicionais.
+Conjunction and disjunction are binary, and `top` and `bot` are their own constructors, just as we did for propositional formulas.
 
-Note que o tipo {lean}`Formula` é diferente do tipo {lean}`PL.Formula` definido na seção {cref "pl-syntax"}[], cada um em seu próprio `namespace`. Mais uma vez, estamos usando Lean como metalinguagem para implementar FOL. Em tipos dependentes, não fazemos a distinção entre termos e fórmulas. Como vimos no capítulo {cref "lean"}[], em Lean toda expressão é um termo e todo termo tem um tipo. Então quando falarmos em termos, ora estamos falando do termo Lean que pode representar uma {lean}`Formula` ou {lean}`Term` de FOL.
+Note that the {lean}`Formula` type is different from the {lean}`PL.Formula` type defined in section {cref "pl-syntax"}[], each in its own `namespace`. Once again, we are using Lean as a metalanguage to implement FOL. In dependent types, we do not make the distinction between terms and formulas. As we saw in chapter {cref "lean"}[], in Lean every expression is a term and every term has a type. So when we speak of terms, we may be referring to the Lean term that can represent a {lean}`Formula` or a {lean}`Term` of FOL.
 
-Também como fizemos para {lean}`PL.Formula`, as funções abaixo introduzem as notações n-árias de {name}`Formula.conj` e {name}`Formula.disj`.
+Also as we did for {lean}`PL.Formula`, the functions below introduce the n-ary notations for {name}`Formula.conj` and {name}`Formula.disj`.
 
 ```lean
 def Formula.conjs {α : Type} : List (Formula α) → Formula α
@@ -134,7 +134,7 @@ def Formula.disjs {α : Type} : List (Formula α) → Formula α
   | f :: fs => .disj f (Formula.disjs fs)
 ```
 
-Como para {name}`Variable` e {name}`Term`, o `#eval` de uma fórmula exibe sua árvore de construtores, e uma instância de {lean}`ToString` dá a notação mais legível. Note que a instância demanda que o tipo `α` tenha também uma instância de `ToString`, que já implementamos para {name}`Variable` e {name}`Term`.
+As for {name}`Variable` and {name}`Term`, `#eval` on a formula displays its constructor tree, and a {lean}`ToString` instance gives a more readable notation. Note that the instance requires the type `α` to also have a `ToString` instance, which we already implemented for {name}`Variable` and {name}`Term`.
 
 ```lean
 def Formula.toText {α} [ToString α] : Formula α → String
@@ -161,7 +161,7 @@ instance {α} [ToString α] : ToString (Formula α) :=
   ⟨Formula.toText⟩
 ```
 
-A seguir, `R_reflexive` expressa que o predicado `R` é reflexivo enquanto `R_simetric` expressa que ele é simétrico. Note que para estes dois exemplos, usamos apenas variáveis, logo basta {lean}`Formula Variable`.
+Next, `R_reflexive` expresses that the predicate `R` is reflexive, while `R_simetric` expresses that it is symmetric. Note that for these two examples, we use only variables, so {lean}`Formula Variable` suffices.
 
 ```lean
 def R_reflexive : Formula Variable :=
@@ -172,26 +172,26 @@ def R_simetric : Formula Variable :=
     (.impl (.atom "R" [x, y]) (.atom "R" [y, x])))
 ```
 
-Assim como definimos na seção {cref "pl-syntax"}[], chamamos de uma linguagem de primeira ordem o conjunto de todas as fórmulas que podem ser construídas a partir de um vocabulário de símbolos predicativos e funcionais.
+Just as we defined in section {cref "pl-syntax"}[], we call a first-order language the set of all formulas that can be constructed from a vocabulary of predicate and function symbols.
 
 ::::exercise (rating := 2) (name := "ex-fol-translate")
-Considere a linguagem de primeira ordem com o vocabulário definido pelos símbolos abaixo.
+Consider the first-order language with the vocabulary defined by the symbols below.
 
-- `R(x,y)` - `x` respeita `y`
-- `M(x,y)` – `x` esta matriculado na disciplina `y`
-- `P(x)` – x é um professor
-- `A(x)` – `x` é um aluno
-- `D(x)` – `x` é uma disciplina
-- `Maria` - uma constante denotando a pessoa chamada Maria.
+- `R(x,y)` - `x` respects `y`
+- `M(x,y)` – `x` is enrolled in course `y`
+- `P(x)` – `x` is a professor
+- `A(x)` – `x` is a student
+- `D(x)` – `x` is a course
+- `Maria` - a constant denoting the person named Maria.
 
-Vamos traduzir cada uma das sentenças a seguir para fórmulas em lógica de primeira ordem.
+Let us translate each of the following sentences into formulas in first-order logic.
 
-- (`Fa`) Maria respeita todos os professores.
-- (`Fb`) Alguns professores respeitam Maria.
-- (`Fc`) Maria respeita a si própria
-- (`Fd`) Nenhum aluno esta matriculado em todas as disciplina
-- (`Fe`) Não há disciplinas em que todos os alunos estejam nela matriculados
-- (`Ff`) Não há disciplinas sem alunos matriculados
+- (`Fa`) Maria respects all professors.
+- (`Fb`) Some professors respect Maria.
+- (`Fc`) Maria respects herself.
+- (`Fd`) No student is enrolled in every course.
+- (`Fe`) There are no courses in which every student is enrolled.
+- (`Ff`) There are no courses without enrolled students.
 
 ```lean
 namespace ExSchool
@@ -233,11 +233,10 @@ end ExSchool
 ::::
 
 
-Em uma fórmula `∀x F` (ou `∃x F`), o quantificador liga toda ocorrência de
-`x` em `F` que não esteja já ligada por um `∀x` (ou `∃x`) interno a `F`. Uma fórmula é *aberta* se tem ao menos uma ocorrência livre de variável, e *fechada* (também chamada *sentença*) caso contrário. Por exemplo, `(P[x] ∧ ∃x, R[x,x])` é aberta, o `x` de `P[x]` está fora do escopo do `∃x`. Mas `∃y (P[y] ∧ ∃x R[x,x])` é uma sentença.
+In a formula `∀x F` (or `∃x F`), the quantifier binds every occurrence of `x` in `F` that is not already bound by an inner `∀x` (or `∃x`) inside `F`. A formula is *open* if it has at least one free occurrence of a variable, and *closed* (also called a *sentence*) otherwise. For example, `(P[x] ∧ ∃x, R[x,x])` is open, as the `x` in `P[x]` is outside the scope of `∃x`. However, `∃y (P[y] ∧ ∃x R[x,x])` is a sentence.
 
-::::details "Ligação e c-comando"
-A ligação também pode ser descrita pela árvore sintática da fórmula. Na árvore de `P[x] ∧ ∀x (Q[x] → R[x,y])`, os quantificadores e os conectivos são folhas, ao lado das fórmulas atômicas.
+::::details "Binding and c-command"
+Binding can also be described by the parse tree of the formula. In the tree for `P[x] ∧ ∀x (Q[x] → R[x,y])`, the quantifiers and connectives are leaves, alongside the atomic formulas.
 
 :::diagramWithAlt
 ```diagram (cssWidth := "14em") (texWidth := "10em")
@@ -253,14 +252,14 @@ CSwLMeta.Diagrams.bindingTree
                    ┌───┼────┐
                   Q[x] →  R[x,y]
 
-A raiz tem três filhos: P[x], ∧ e um nó interno. Esse nó tem os filhos ∀x e outro nó interno, cujos filhos são Q[x], → e R[x,y].
+The root has three children: P[x], ∧, and an internal node. This node has children ∀x and another internal node, whose children are Q[x], →, and R[x,y].
 ```
 :::
 
-O `∀x` liga as ocorrências de `x` em `Q[x]` e em `R[x,y]`, que estão abaixo do seu irmão na árvore, mas não a de `P[x]`, que está fora desse ramo. Essa relação entre um nó e os nós abaixo dos seus irmãos se chama *c-comando*. Ela vem da sintaxe das línguas naturais, e voltaremos a ela em {cref "parsing"}[].
+The `∀x` binds the occurrences of `x` in `Q[x]` and in `R[x,y]`, which are below its sibling in the tree, but not the one in `P[x]`, which is outside that branch. This relation between a node and the nodes below its siblings is called *c-command*. It comes from natural language syntax, and we will return to it in {cref "parsing"}[].
 ::::
 
-Coletar as variáveis livres de uma fórmula é uma operação recorrente. Abaixo, definimos a função freeVars que recebe como parâmetro uma função que extrai as variáveis de um termo. Para {lean}`R_reflexive`, só precisamos de uma função que transforme uma variável em uma lista com ela mesma. Para fórmulas que podem conter termos complexos, {lean}`Formula Term`, nossa função terá que percorrer todo o termo coletando as variáveis. Nos quantificadores, `filter` preserva apenas as variáveis diferentes da variável que o quantificador introduz.
+Collecting the free variables of a formula is a recurring operation. Below, we define the `freeVars` function, which takes as a parameter a function that extracts the variables from a term. For {lean}`R_reflexive`, we only need a function that turns a variable into a singleton list containing itself. For formulas that may contain complex terms, {lean}`Formula Term`, our function will have to traverse the entire term collecting the variables. In quantifiers, `filter` keeps only the variables different from the variable introduced by the quantifier.
 
 ```lean
 def Formula.freeVars {α} (vars : α → List Variable) :
@@ -279,7 +278,7 @@ def Formula.freeVars {α} (vars : α → List Variable) :
 ```
 
 :::exercise (rating := 1) (name := "ex-fol-freevars")
-Complete o enunciado do exemplo com o termo que torna possível provar o exemplo apenas usando a tática {tactic}`native_decide`.
+Complete the statement of the example with the term that makes it possible to prove the example using only the {tactic}`native_decide` tactic.
 
 ```lean
 def F : Formula Variable :=
@@ -293,7 +292,7 @@ example : F.freeVars (fun x => [x]) = solution!([y, y, z]) :=
 :::
 
 :::exercise (rating := 1) (name := "ex-fol-closedform")
-Complete o código da função `closedForm` abaixo que verifica se uma fórmula é fechada. Aqui cada termo é uma variável, então extrair as variáveis de um termo é devolvê-lo numa lista de um elemento.  As fórmulas fechadas são as que têm a lista de livres vazia.
+Complete the code of the `closedForm` function below, which checks whether a formula is closed. Here each term is a variable, so extracting the variables of a term is returning it in a one-element list. Closed formulas are those whose list of free variables is empty.
 
 ```lean
 def closedForm (f : Formula Variable) : Bool :=
@@ -302,7 +301,7 @@ def closedForm (f : Formula Variable) : Bool :=
 :::
 
 :::exercise (rating := 1) (name := "ex-fol-remove-impl_equiv")
-Implicações e equivalências podem ser vistas como abreviações, pois se definem a partir de negação, conjunção e disjunção — as mesmas equivalências usadas na lógica proposicional. Escreva uma função `minimal` que substitui cada fórmula por uma equivalente sem ocorrências de `impl` ou `equi`. Note que a função não depende do tipo `α`.
+Implications and equivalences can be seen as abbreviations, since they are defined from negation, conjunction, and disjunction — the same equivalences used in propositional logic. Write a function `minimal` that replaces each formula with an equivalent one without occurrences of `impl` or `equi`. Note that the function does not depend on the type `α`.
 
 ```lean
 def Formula.minimal {α : Type} (frm : Formula α) : Formula α :=
@@ -329,14 +328,14 @@ def Formula.minimal {α : Type} (frm : Formula α) : Formula α :=
 :::
 
 :::exercise (rating := 2) (name := "ex-fol-nnf")
-Toda fórmula de lógica de predicados pode ser transformada em uma equivalente na *forma normal da negação* (NNF, "negation normal form"), onde negações só ocorrem diante de átomos. A receita é "empurrar" as negações através dos quantificadores por `¬ ∀x F ≡  ∃x ¬F` e `¬ ∃x F ≡ ∀x ¬F`, e através de disjunções e conjunções pelas leis de De Morgan: `¬(F1 ∧ F2) ≡ ¬F1 ∨ ¬F2` e `¬(F1 ∨ F2) ≡ ¬F1 ∧ ¬F2`. Finalmente, `¬¬F ≡ F` elimina dupla negação. Complete o código da função `nnf`.
+Every formula of predicate logic can be transformed into an equivalent one in *negation normal form* (NNF), where negations only occur in front of atoms. The recipe is to "push" negations through quantifiers via `¬ ∀x F ≡ ∃x ¬F` and `¬ ∃x F ≡ ∀x ¬F`, and through disjunctions and conjunctions via De Morgan's laws: `¬(F1 ∧ F2) ≡ ¬F1 ∨ ¬F2` and `¬(F1 ∨ F2) ≡ ¬F1 ∧ ¬F2`. Finally, `¬¬F ≡ F` eliminates double negation. Complete the code of the `nnf` function.
 
-Dica: a receita acima diz o que fazer com a negação diante de alguma subfórmula. Isso sugere duas funções, uma para cada situação em que uma subfórmula pode aparecer. As duas se chamam mutuamente, e por isso vão num bloco `mutual`.
+Hint: the recipe above tells us what to do with negation in front of some subformula. This suggests two functions, one for each situation in which a subformula can appear. The two call each other mutually, which is why they go in a `mutual` block.
 
-- `nnfPos f` devolve a NNF de `f`;
-- `nnfNeg f` devolve a NNF de `¬f`.
+- `nnfPos f` returns the NNF of `f`;
+- `nnfNeg f` returns the NNF of `¬f`.
 
-Trate `impl` e `equi` diretamente nas duas funções, sem passar por {name}`Formula.minimal`. E novamente, observe que a função não depende do tipo `α`.
+Handle `impl` and `equi` directly in both functions, without going through {name}`Formula.minimal`. And again, observe that the function does not depend on the type `α`.
 
 ```lean
 mutual
@@ -380,11 +379,11 @@ def Formula.nnf {α : Type} (f : Formula α) : Formula α :=
 ```
 :::
 
-Um termo `t` é *livre para* a variável `v` na fórmula `F` se toda ocorrência livre de `v` em `F` pode ser substituída por `t` sem que nenhuma das variáveis de `t` fique ligada. Isto é, nenhuma ocorrência livre de `v` em `F` está no escopo de um quantificador cuja variável `u` ocorra em `t`. Por exemplo, `y` é livre para `x` em `P[x] → ∀x P[x]`: a única ocorrência livre de `x`, a de `P[x]`, não está no escopo de quantificador algum. Mas o mesmo termo não é livre para `x` em `∀y R[x,y] → ∀x R[x,x]`, porque a ocorrência livre de `x` em `R[x,y]` está no escopo de `∀y`. O `∀x` à direita não interfere: as ocorrências de `x` que ele liga não são livres e não seriam substituídas. Da mesma forma, `g[x,y]` não é livre para `x` em `∀y R[x,y] → ∀x R[x,x]`, pois contém `y`.
+A term `t` is *free for* the variable `v` in the formula `F` if every free occurrence of `v` in `F` can be replaced by `t` without any of the variables of `t` becoming bound. That is, no free occurrence of `v` in `F` is in the scope of a quantifier whose variable `u` occurs in `t`. For example, `y` is free for `x` in `P[x] → ∀x P[x]`: the only free occurrence of `x`, the one in `P[x]`, is not in the scope of any quantifier. But the same term is not free for `x` in `∀y R[x,y] → ∀x R[x,x]`, because the free occurrence of `x` in `R[x,y]` is in the scope of `∀y`. The `∀x` on the right does not interfere: the occurrences of `x` that it binds are not free and would not be replaced. Similarly, `g[x,y]` is not free for `x` in `∀y R[x,y] → ∀x R[x,x]`, since it contains `y`.
 
-Um termo livre para uma variável `v` pode ser substituído nas ocorrências livres de `v` sem uma mudança de significado. A substituição age apenas sobre as ocorrências livres; as ocorrências ligadas, como as de `x` em `∀x R[x,x]`, não mudam. Considere a fórmula aberta `∀y R[x,y] → ∀x R[x,x]`. Se substituirmos a ocorrência livre de `x` nessa fórmula por `y`, obtemos uma fórmula fechada `∀y R[y,y] → ∀x R[x,x]`, uma variável acabou capturada. Se `t` não é livre para `v` em `F`, podemos sempre renomear as variáveis ligadas de `F` para garantir que a substituição de `v` por `t` em `F` tenha o significado correto. Embora `g[x,y]` não seja livre para `x` em `∀y R[x,y] → ∀x R[x,x]`, o termo é livre para `x` em `∀z R[x,z] → ∀x R[x,x]`, que é uma chamada *variante alfabética* (nomes diferentes para as variáveis ligadas) da fórmula original.
+A term that is free for a variable `v` can be substituted into the free occurrences of `v` without a change in meaning. Substitution acts only on free occurrences; bound occurrences, such as those of `x` in `∀x R[x,x]`, do not change. Consider the open formula `∀y R[x,y] → ∀x R[x,x]`. If we replace the free occurrence of `x` in this formula with `y`, we obtain a closed formula `∀y R[y,y] → ∀x R[x,x]`; a variable ended up being captured. If `t` is not free for `v` in `F`, we can always rename the bound variables of `F` to ensure that substituting `t` for `v` in `F` has the correct meaning. Although `g[x,y]` is not free for `x` in `∀y R[x,y] → ∀x R[x,x]`, the term is free for `x` in `∀z R[x,z] → ∀x R[x,x]`, which is a so-called *alphabetic variant* (different names for the bound variables) of the original formula.
 
-A função `isVar` verifica se um termo é uma variável. As funções `varsInTerm` e `varsInTerms` retornam a lista das variáveis que ocorrem num termo ou em uma lista de termos, sem duplicatas.
+The `isVar` function checks whether a term is a variable. The `varsInTerm` and `varsInTerms` functions return the list of variables that occur in a term or in a list of terms, without duplicates.
 
 ```lean
 def isVar : Term → Bool
@@ -402,7 +401,7 @@ end
 ```
 
 ::::exercise (rating := 2) (name := "ex-fol-vars-in-formula")
-Implemente a função `varsInForm` que retorna a lista de todas as variáveis que ocorrem em uma fórmula. Retorne a lista sem duplicatas, como em `varsInTerm` e `varsInTerms`.
+Implement the `varsInForm` function that returns the list of all variables that occur in a formula. Return the list without duplicates, as in `varsInTerm` and `varsInTerms`.
 
 ```lean
 def Formula.varsInForm (frm : Formula Term) : List Variable :=
@@ -426,7 +425,7 @@ def Formula.varsInForm (frm : Formula Term) : List Variable :=
 
 
 ::::exercise (rating := 1) (name := "ex-fol-free-vars-in-form")
-Complete a definição de `freeVarsInForm`, que retorna a lista de variáveis com ocorrências livres em uma fórmula que contenha termos além de variáveis.
+Complete the definition of `freeVarsInForm`, which returns the list of variables with free occurrences in a formula that contains terms beyond variables.
 
 ```lean
 def Formula.freeVarsInForm (f : Formula Term) : List Variable :=
@@ -436,7 +435,7 @@ def Formula.freeVarsInForm (f : Formula Term) : List Variable :=
 
 
 ::::exercise (rating := 1) (name := "ex-fol-open-form")
-Complete a função `openForm`, que verifica se uma fórmula é aberta. Reaproveite as funções anteriores.
+Complete the `openForm` function, which checks whether a formula is open. Reuse the previous functions.
 
 ```lean
 def openForm (f : Formula Term) : Bool :=
@@ -445,16 +444,16 @@ def openForm (f : Formula Term) : Bool :=
 ::::
 
 
-# Semântica de FOL
+# Semantics of FOL
 %%%
 tag := "fol-semantics"
 %%%
 
-Na seção {cref "pl"}[], uma valoração dos símbolos proposicionais nos permite determinar o valor de verdade de uma fórmula. Em FOL, esse papel cabe a uma _estrutura_, que dá significado aos símbolos do vocabulário (ou assinatura) da linguagem: os símbolos predicativos e funcionais, cada um com sua aridade.
+In section {cref "pl"}[], a valuation of propositional symbols allows us to determine the truth value of a formula. In FOL, this role falls to a _structure_, which gives meaning to the symbols of the language's vocabulary (or signature): the predicate and function symbols, each with its arity.
 
-Uma estrutura $`\mathcal A` é como um dicionário para traduzir a linguagem de primeira ordem $`L`. Ela nos diz sobre qual coleção de coisas os símbolos `∀` e `∃` quantificam, isto é, o domínio $`D`, e, por meio de uma _interpretação_ $`I`, associa os símbolos predicativos de $`L` a relações no domínio e os símbolos funcionais a funções no domínio. Formalmente, a estrutura é o par $`\mathcal A = (D, I)`. Quando for preciso separar a interpretação dos símbolos funcionais, escreveremos a tripla $`\mathcal A = (D, I, F)`, como faremos na seção de consequência lógica.
+A structure $`\mathcal A` is like a dictionary for translating the first-order language $`L`. It tells us what collection of things the symbols `∀` and `∃` quantify over, that is, the domain $`D`, and, by means of an _interpretation_ $`I`, associates the predicate symbols of $`L` with relations on the domain and the function symbols with functions on the domain. Formally, the structure is the pair $`\mathcal A = (D, I)`. When it is necessary to separate the interpretation of function symbols, we will write the triple $`\mathcal A = (D, I, F)`, as we will do in the section on logical consequence.
 
-Mas nossos termos podem conter variáveis, então também precisamos interpretar variáveis em elementos do domínio. Uma _atribuição_ $`g` mapeia variáveis em elementos do domínio, e o tipo `Assign` a representa. A função `Assign.update` atualiza uma atribuição associando a variável `v` a um novo elemento `d`; normalmente escrevemos $`g[v := d]` para representar esta ideia. Ou seja, $`g[v := d]` é igual a $`g`, exceto quando recebe $`v`: neste caso retorna $`d`, e para qualquer outra variável retorna o valor que $`g` retornaria.
+However, our terms may contain variables, so we also need to interpret variables as elements of the domain. An _assignment_ $`g` maps variables to elements of the domain, and the `Assign` type represents it. The `Assign.update` function updates an assignment by associating the variable `v` with a new element `d`; we normally write $`g[v := d]` to represent this idea. That is, $`g[v := d]` is equal to $`g`, except when given $`v`: in this case it returns $`d`, and for any other variable it returns the value that $`g` would return.
 
 ```lean
 def Assign (D : Type) := Variable → D
@@ -464,7 +463,7 @@ def Assign.update {D : Type}
   fun w => if w = v then d else g w
 ```
 
-A ideia é demonstrada nos exemplos a seguir. Em um domínio dos naturais, a partir de uma atribuição inicial em que qualquer variável é mapeada no `0`, podemos atualizar indicando que se a variável `x` for passada, ela deve agora estar associada ao valor `1`.
+The idea is demonstrated in the following examples. Over a domain of natural numbers, starting from an initial assignment in which every variable is mapped to `0`, we can update it indicating that if the variable `x` is passed, it should now be associated with the value `1`.
 
 ```lean
 def g0 : Assign Nat  := λ x ↦ 0
@@ -473,13 +472,13 @@ def g1 : Assign Nat  := g0.update x 1
 #eval [g0 x, g0 y, g1 x, g1 y]
 ```
 
-Definido o mapeamento de variáveis, definimos agora o tipo `FInterp` para a interpretação de termos em elementos de um domínio `D`.
+Having defined the variable mapping, we now define the `FInterp` type for the interpretation of terms as elements of a domain `D`.
 
 ```lean
 abbrev FInterp (D : Type) := String → List D → D
 ```
 
-A partir de {lean}`FInterp`, definimos a interpretação de um termo na função `liftAssign`, recursiva sobre a estrutura do termo. Nossa recursão é parecida com {name}`varsInTerm`, avaliando cada argumento e combinando os resultados para interpretar os símbolos funcionais. Note que `fint name` tem tipo `List D → D` e `(args.map (liftAssign fint g))` irá retornar um termo do tipo `List D`.
+From {lean}`FInterp`, we define the interpretation of a term in the `liftAssign` function, recursive on the structure of the term. Our recursion is similar to {name}`varsInTerm`, evaluating each argument and combining the results to interpret the function symbols. Note that `fint name` has type `List D → D` and `(args.map (liftAssign fint g))` will return a term of type `List D`.
 
 ```lean
 def liftAssign {D : Type} (fint : FInterp D) (g : Assign D) : Term → D
@@ -487,19 +486,19 @@ def liftAssign {D : Type} (fint : FInterp D) (g : Assign D) : Term → D
   | .struct name args => fint name (args.map (liftAssign fint g))
 ```
 
-Agora podemos definir quando uma fórmula $`α` é verdadeira em uma estrutura $`\mathcal A`. Escrevemos $`\mathcal A ⊨ α [g]` para dizer que $`\mathcal A` _satisfaz_ $`α` sob a atribuição $`g`: o resultado depende da interpretação dos símbolos de $`α` dada por $`\mathcal A` e da atribuição de variáveis a elementos do domínio dada por $`g`. Quando $`α` é fechada, o resultado não depende de $`g`, e escrevemos apenas $`\mathcal A ⊨ α`. A relação de satisfação, entre uma estrutura e uma fórmula, não deve ser confundida com consequência lógica, uma relação entre fórmulas, $`β ⊨ α`, ou entre uma lista de fórmulas e uma fórmula, $`\Delta ⊨ α`, que definiremos mais adiante.
+Now we can define when a formula $`α` is true in a structure $`\mathcal A`. We write $`\mathcal A ⊨ α [g]` to say that $`\mathcal A` _satisfies_ $`α` under the assignment $`g`: the result depends on the interpretation of the symbols of $`α` given by $`\mathcal A` and on the assignment of variables to domain elements given by $`g`. When $`α` is closed, the result does not depend on $`g`, and we write simply $`\mathcal A ⊨ α`. The satisfaction relation, between a structure and a formula, should not be confused with logical consequence, a relation between formulas, $`β ⊨ α`, or between a list of formulas and a formula, $`\Delta ⊨ α`, which we will define later.
 
-O tipo `Interp` define o que é a interpretação de símbolos predicativos e seus argumentos para um valor boleano.
+The `Interp` type defines what the interpretation of predicate symbols and their arguments into a Boolean value is.
 
 ```lean
 abbrev Interp (D : Type) := String → List D → Bool
 ```
 
-Em seguida definimos como avaliar fórmulas. Como na seção {cref "pl"}[], a definição calcula o resultado `Bool`. As cláusulas dos quantificadores são as que alteram a atribuição de valores à variáveis. `∀v F` vale quando `F` vale para toda escolha de valor de `v`, e `∃v F` quando vale para ao menos uma.
+Next, we define how to evaluate formulas. As in section {cref "pl"}[], the definition computes a `Bool` result. The quantifier clauses are the ones that alter the assignment of values to variables. `∀v F` holds when `F` holds for every choice of value for `v`, and `∃v F` when it holds for at least one.
 
-Aqui aparece a diferença em relação à lógica proposicional. Em nossa implementação, para avaliar uma fórmula com quantificador é preciso percorrer o domínio, e percorrer exige que o domínio seja enumerável e finito. Por isso `eval` recebe um argumento a mais, `dom`, e usa `List.all` e `List.any`, versões computáveis de `∀` e `∃`. Em FOL, domínios não precisam ser finitos, mas não existe processo de decisão para avaliação de fórmulas em domínios infinitos e não enumeráveis.
+Here the difference from propositional logic appears. In our implementation, to evaluate a formula with a quantifier it is necessary to traverse the domain, and traversing requires the domain to be enumerable and finite. For this reason, `eval` takes an extra argument, `dom`, and uses `List.all` and `List.any`, computable versions of `∀` and `∃`. In FOL, domains do not need to be finite, but there is no decision procedure for evaluating formulas in infinite and non-enumerable domains.
 
-Uma fórmula `Formula α` tem termos do tipo `α`, que pode ser `Variable` ou `Term`. Quando os termos são apenas variáveis, basta consultar `g`; quando forem termos estruturados, será necessário promover, com `liftAssign`, um mapeamento de variáveis no domínio para um mapemanto de termos no domínio. Em vez de escrever duas funções de avaliação, passamos essa tarefa como um parâmetro `tval`, do mesmo modo que {name}`Formula.freeVars` recebeu a função que extrai as variáveis de um termo.
+A formula `Formula α` has terms of type `α`, which can be `Variable` or `Term`. When the terms are just variables, it suffices to look up `g`; when they are structured terms, it will be necessary to lift, with `liftAssign`, a mapping from variables to the domain into a mapping from terms to the domain. Instead of writing two evaluation functions, we pass this task as a parameter `tval`, in the same way that {name}`Formula.freeVars` received the function that extracts the variables from a term.
 
 ```lean
 def Formula.eval {D α : Type} [DecidableEq D]
@@ -526,13 +525,13 @@ def Formula.eval {D α : Type} [DecidableEq D]
     dom.any fun d => f.eval dom I (g.update v d) tval
 ```
 
-Para `Formula Variable`, a interpretação de `Variable` é a própria `g`.
+For `Formula Variable`, the interpretation of `Variable` is `g` itself.
 
 ```lean
 def varVal {D : Type} (g : Assign D) (v : Variable) : D := g v
 ```
 
-Vamos considerar uma linguagem FOL, tomada de {citep Bib.enderton2001}[], com um único símbolo predicado binário, `E`. Chamaremos esta linguagem de `L₁`. Uma estrutura para `L₁` deve conter um domínio de discurso `D`, formado por entidades e uma interpretação para `E`. O domínio tem quatro objetos, e uma única relação binária para interpretar o símbolo `E` da linguagem `L₁`.
+Let us consider a FOL language, taken from {citep Bib.enderton2001}[], with a single binary predicate symbol, `E`. We will call this language `L₁`. A structure for `L₁` must contain a domain of discourse `D`, formed by entities, and an interpretation for `E`. The domain has four objects, and a single binary relation to interpret the symbol `E` of the language `L₁`.
 
 ```lean
 inductive Vertex where
@@ -547,7 +546,7 @@ def edge : Vertex → Vertex → Bool
   | _,  _  => false
 ```
 
-O tipo indutivo {name}`Vertex` determina quais são os objetos do nosso domínio. Para avaliar uma fórmula quantificada, porém, será preciso percorrer o domínio, e para isso ele tem de estar disponível em uma coleção que possa ser percorrida, vamos usar uma lista. Então o tipo indutivo declara o domínio, a lista o exibe na ordem em que será percorrido.
+The inductive type {name}`Vertex` determines what the objects of our domain are. To evaluate a quantified formula, however, it will be necessary to traverse the domain, and for that it must be available in a traversable collection; we will use a list. Thus, the inductive type declares the domain, and the list presents it in the order in which it will be traversed.
 
 ```lean
 def vertices : List Vertex := [.a, .b, .c, .d]
@@ -556,9 +555,9 @@ theorem mem_vertices (v : Vertex) : v ∈ vertices := by
   cases v <;> decide
 ```
 
-O teorema {name}`mem_vertices` nos garante que na lista estão todos os elementos do tipo `Vertex`. A tática `decide` é combinada com `cases v`, que abre um caso por construtor, ela verifica os quatro casos um a um.
+The theorem {name}`mem_vertices` guarantees that all elements of type `Vertex` are in the list. The `decide` tactic is combined with `cases v`, which opens a case per constructor, checking the four cases one by one.
 
-Um domínio com um só predicado binário pode ser visto como um grafo direcionado: os objetos são os vértices, e `E x y` vale quando há uma aresta de `x` para `y`.
+A domain with a single binary predicate can be viewed as a directed graph: the objects are the vertices, and `E x y` holds when there is an edge from `x` to `y`.
 
 :::diagramWithAlt
 ```diagram (cssWidth := "22em") (texWidth := "16em")
@@ -570,11 +569,11 @@ CSwLMeta.Diagrams.edgeGraph
              │   ↓
    a ⇄ b ──→ c ──┘    d
 
-O grafo tem quatro vértices: a, b, c e d. Há uma aresta de a para b e outra de b para a. Há uma aresta de b para c, e um laço de c para si mesmo. O vértice d está isolado: dele não sai aresta alguma, e nenhuma chega nele.
+The graph has four vertices: a, b, c, and d. There is an edge from a to b and another from b to a. There is an edge from b to c, and a loop from c to itself. Vertex d is isolated: no edge leaves it, and none arrives at it.
 ```
 :::
 
-A seguir `intB` interpreta o predicado de `E` à relação no modelo {name}`edge`.
+Next, `intB` interprets the predicate `E` as the relation in the model {name}`edge`.
 
 ```lean
 def intB : Interp Vertex
@@ -582,9 +581,9 @@ def intB : Interp Vertex
   | _, _ => false
 ```
 
-Uma importante observação é que nomes fora da lista, ou usados com o número errado de argumentos, recebem {lean}`false`. Isto quer dizer que fórmulas mal formadas, como por exemplo `∃ x E[x]` com o predicado `E` sendo usado com um único argumento, serão silenciosamente avaliadas como {lean}`false`.
+An important observation is that names outside the list, or used with the wrong number of arguments, receive {lean}`false`. This means that ill-formed formulas, such as `∃ x E[x]` with the predicate `E` being used with a single argument, will silently evaluate to {lean}`false`.
 
-Finalmente podemos declarar algumas fórmulas para avaliarmos em nossa estrutura.
+Finally, we can declare some formulas to evaluate in our structure.
 
 ```lean
 def E (s t : Variable) : Formula Variable :=
@@ -603,9 +602,9 @@ def edgeIsSymmetric : Formula Variable :=
   .forall_ x (.forall_ y (.impl (E x y) (E y x)))
 ```
 
-A primeira sentença corresponde à afirmação de que existe um vértice para o qual nenhuma aresta aponta. É verdadeira, e a testemunha é o nó `d`. A segunda é falsa pelo mesmo motivo, de `d` não sai aresta alguma. A terceira é verdadeira por causa do laço em `c`. A quarta é falsa: há aresta de `b` para `c`, mas não de `c` para `b`. Vale notar como a primeira soa em língua natural mais complicada do que a versão simbólica.
+The first sentence corresponds to the statement that there exists a vertex to which no edge points. It is true, and the witness is node `d`. The second is false for the same reason: no edge leaves `d`. The third is true because of the loop at `c`. The fourth is false: there is an edge from `b` to `c`, but not from `c` to `b`. It is worth noting how the first one sounds more complicated in natural language than the symbolic version.
 
-Quando avaliamos fórmulas fechadas, sem variáveis livres, a atribuição `g` é irrelevante, mas ainda é preciso fornecer alguma para {name}`Formula.eval`.
+When we evaluate closed formulas, without free variables, the assignment `g` is irrelevant, but we still need to provide some assignment to {name}`Formula.eval`.
 
 ```lean
 def g : Assign Vertex :=
@@ -617,7 +616,7 @@ def g : Assign Vertex :=
        edgeIsSymmetric.eval vertices intB g varVal)
 ```
 
-A seguir, vamos usar o tipo {lean}`Fin` que constrói um tipo dos números naturais menores que um limite superior. O {lean}`Fin 2` corresponde aos naturais menores que `2`. Quando escrevemos {lean}`(1 : Fin 2)`, a instância {lean}`OfNat (Fin 2) 1` normaliza o literal armazenando o resto da divisão {lean}`1 % 2`.
+Next, we will use the {lean}`Fin` type, which constructs a type of natural numbers smaller than an upper bound. {lean}`Fin 2` corresponds to the natural numbers less than `2`. When we write {lean}`(1 : Fin 2)`, the instance {lean}`OfNat (Fin 2) 1` normalizes the literal by storing the remainder of the division {lean}`1 % 2`.
 
 ```lean
 example : (3 : Fin 2) = 1 := rfl
@@ -625,14 +624,14 @@ example : ⟨0, by omega⟩ = (0 : Fin 2) := rfl
 example : Fin.mk 0 (by omega) = (0 : Fin 2) := rfl
 ```
 
-Usando o construtor `Fin.mk n` (ou o construtor anônimo `⟨...⟩`), temos que passar uma prova de que o número informado é menor que o limite do tipo. Não conseguimos abaixo construir uma prova de que `3 < 2`.
+Using the `Fin.mk n` constructor (or the anonymous constructor `⟨...⟩`), we have to pass a proof that the given number is less than the type's bound. Below, we cannot construct a proof that `3 < 2`.
 
 ```lean +error
 example : ⟨3, by omega⟩ = (3 : Fin 2) := rfl
 ```
 
 :::exercise (rating := 1) (name := "ex-fol-model")
-Complete a definição das interpretações `int₁` e `int₂` que permitam os exemplos serem provados com a tática {tactic}`native_decide`. Note que nosso domínio contém apenas 3 valores, isto não deve ser alterado.
+Complete the definition of the interpretations `int₁` and `int₂` that allow the examples to be proved with the {tactic}`native_decide` tactic. Note that our domain contains only 3 values; this should not be changed.
 
 ```lean
 namespace ExModel
@@ -686,14 +685,14 @@ end ExModel
 :::
 
 :::exercise (rating := 2) (name := "ex-fol-weak-strong")
-Neste exercício, queremos mostrar que:
+In this exercise, we want to show that:
 
-1. `∀ x, Ax ∧ Bx` significa algo mais forte que `∀ x, Ax → Bx` (todo A é B).
-2. `∃ x, Ax → Bx` é mais fraco que `∃ x, Ax ∧ Bx` (alguns A são B).
+1. `∀ x, Ax ∧ Bx` means something stronger than `∀ x, Ax → Bx` (every A is B).
+2. `∃ x, Ax → Bx` is weaker than `∃ x, Ax ∧ Bx` (some A are B).
 
-Para confirmar (1), complete a definição de `int₁` construindo uma interpretação onde `∀ x, Ax → Bx` é verdadeira mas `∀ x, Ax ∧ Bx` é falsa. Isto é, a estrutura `(dom, int₁)` é um modelo de `∀ x, Ax → Bx` que não satisfaz a restrição mais forte `∀ x, Ax ∧ Bx`. Para confirmar (2), complete `int₂` com uma interpretação onde `∃ x, Ax → Bx` é verdadeira mas `∃ x, Ax ∧ Bx` é falsa.
+To confirm (1), complete the definition of `int₁` by constructing an interpretation where `∀ x, Ax → Bx` is true but `∀ x, Ax ∧ Bx` is false. That is, the structure `(dom, int₁)` is a model of `∀ x, Ax → Bx` that does not satisfy the stronger constraint `∀ x, Ax ∧ Bx`. To confirm (2), complete `int₂` with an interpretation where `∃ x, Ax → Bx` is true but `∃ x, Ax ∧ Bx` is false.
 
-Todos os exemplos deverão ser provados apenas com a tática {tactic}`native_decide`.  Note que nosso domínio é definido sobre os únicos dois possíveis valore de {lean}`Fin 2` e isso não deve ser alterado.
+All examples must be proved using only the {tactic}`native_decide` tactic. Note that our domain is defined over the only two possible values of {lean}`Fin 2` and this must not be changed.
 
 ```lean
 namespace ExWeakStrong
@@ -750,7 +749,7 @@ end ExWeakStrong
 ```
 :::
 
-Como segundo exemplo, vamos considerar uma linguagem `L₂` com uma estrutura também sobre os naturais. Precisamos de uma interpretação para os símbolos funcionais, uma para o símbolo de relação, e uma atribuição.
+As a second example, let us consider a language `L₂` with a structure also over the natural numbers. We need an interpretation for the function symbols, one for the relation symbol, and an assignment.
 
 ```lean
 def intFNat : FInterp Nat
@@ -771,7 +770,7 @@ def g3 : Assign Nat
 def zero : Term := .struct "zero" []
 ```
 
-Uma constante é um símbolo funcional de aridade zero, como {name}`zero` acima. Seguem dois exemplos do que {name}`liftAssign` calcula. O valor de `s[zero]` não depende de `g`, pois nenhuma variável ocorre nele, mas o de `plus[x, zero]` é `g x`, e muda com `g`. Note que os dois fecham por {tactic}`simp`, e não por {tactic}`rfl`. O casamento de strings não é processado por {tactic}`rfl`.
+A constant is a function symbol of zero arity, like {name}`zero` above. Here are two examples of what {name}`liftAssign` computes. The value of `s[zero]` does not depend on `g`, since no variable occurs in it, but that of `plus[x, zero]` is `g x`, and changes with `g`. Note that both close by {tactic}`simp`, and not by {tactic}`rfl`. String matching is not processed by {tactic}`rfl`.
 
 ```lean
 theorem s_zero_is_one (g : Assign Nat) :
@@ -783,7 +782,7 @@ theorem plus_x_zero_is_x (g : Assign Nat) :
   simp [liftAssign, intFNat, zero, tx]
 ```
 
-Segue um exemplo de avaliação de uma fórmula de `L₂` no domínio `[0, 1, 2, 3, 4]`. A fórmula diz que existe um número maior que `0`.
+Here is an example of evaluating a formula of `L₂` over the domain `[0, 1, 2, 3, 4]`. The formula says that there exists a number greater than `0`.
 
 ```lean
 def frm₁ : Formula Term := .exists_ x (.atom "R" [zero, tx])
@@ -795,24 +794,24 @@ def frm₂ : Formula Term := .forall_ x (.exists_ y (.atom "R" [tx, ty]))
    frm₂.eval dom intNat g3 (liftAssign intFNat))
 ```
 
-Vale destacar os limites de nossa implementação. Em FOL, `frm₂` sob o domínio dos naturais é verdadeira. Nossa implementação, no entanto, para ser decidível, processa apenas domínios finitos, listas.
+It is worth highlighting the limits of our implementation. In FOL, `frm₂` over the domain of natural numbers is true. Our implementation, however, in order to be decidable, processes only finite domains, i.e., lists.
 
-A definição de verdade faz uso essencial das atribuições e, ainda assim, para sentenças, a verdade ou a falsidade não depende da atribuição. O problema é que, ao aplicar a definição de verdade acima a uma sentença, por exemplo a `∀x (P[x] → ∃y R[x,y])`, a cláusula que trata do quantificador universal faz referência à noção de verdade para a fórmula `(P[x] → ∃y R[x,y])`, que é uma fórmula aberta. Para determinar se ela é verdadeira temos de saber qual elemento do domínio associar a `x`. A situação é análoga à interpretação de pronomes nas línguas naturais.
+The definition of truth makes essential use of assignments, and yet, for sentences, truth or falsity does not depend on the assignment. The problem is that, when applying the definition of truth above to a sentence, for example `∀x (P[x] → ∃y R[x,y])`, the clause that handles the universal quantifier refers to the notion of truth for the formula `(P[x] → ∃y R[x,y])`, which is an open formula. To determine whether it is true, we have to know which element of the domain to associate with `x`. The situation is analogous to the interpretation of pronouns in natural languages.
 
-1. Todo mestre tem um aprendiz.
-2. Ele tem um aprendiz.
+1. Every master has an apprentice.
+2. He has an apprentice.
 
-Assim como definimos na seção {cref "pl"}[]. Uma sentença $`α` em FOL é *válida*, $`⊨ α`, se é verdadeira em toda estrutura para a linguagem de $`α`. Uma estrutura $`\mathcal A` com $`\mathcal A ⊨ α` é um *modelo* de $`α`. Escrevemos $`P ⊨ C` para indicar que a sentença $`C` é consequência lógica da sentença $`P` ($`P` de premissa, $`C` de conclusão). Isto ocorre se todo modelo de $`P` é também modelo de $`C`.
+Just as we defined in section {cref "pl"}[], a sentence $`α` in FOL is *valid*, $`⊨ α`, if it is true in every structure for the language of $`α`. A structure $`\mathcal A` with $`\mathcal A ⊨ α` is a *model* of $`α`. We write $`P ⊨ C` to indicate that the sentence $`C` is a logical consequence of the sentence $`P` ($`P` for premise, $`C` for conclusion). This occurs if every model of $`P` is also a model of $`C`.
 
-Mas como julgar afirmações da forma $`P ⊨ C`? Em FOL não temos a função {name}`PL.Formula.allVals`, que enumera todas as possíveis valorações. Logo não podemos decidir $`P ⊨ C`. Podemos refutar a afirmação achando um contraexemplo. Um contraexemplo para $`P ⊨ C` é uma estrutura $`\mathcal A` com $`\mathcal A ⊨ P` mas $`\mathcal A ⊭ C`.
+But how can we judge statements of the form $`P ⊨ C`? In FOL we do not have the {name}`PL.Formula.allVals` function, which enumerates all possible valuations. Therefore, we cannot decide $`P ⊨ C`. We can refute the statement by finding a counterexample. A counterexample for $`P ⊨ C` is a structure $`\mathcal A` with $`\mathcal A ⊨ P` but $`\mathcal A ⊭ C`.
 
 
-# Tradução de `Formula` em `Prop`
+# Translation of `Formula` into `Prop`
 %%%
 tag := "fol-to-prop"
 %%%
 
-Como fizemos na seção {cref "pl"}[], agora podemos mapear termos do tipo `Formula` em `Prop`. Temos {name}`Formula.eval` que calcula o valor verdade de uma fórmula para uma dada estrutura e atribuição em {name}`Bool`; `Formula.denote` produz a proposição que a fórmula afirma. O tipo para interpretação também precisa mudar, {name}`Interp` devolvia um `Bool`, `Denot` devolve uma `Prop`.
+As we did in section {cref "pl"}[], we can now map terms of type `Formula` into `Prop`. We have {name}`Formula.eval` which computes the truth value of a formula for a given structure and assignment in {name}`Bool`; `Formula.denote` produces the proposition that the formula asserts. The type for interpretation also needs to change: {name}`Interp` returned a `Bool`, whereas `Denot` returns a `Prop`.
 
 ```lean
 abbrev Denot (D : Type) := String → List D → Prop
@@ -834,9 +833,9 @@ def Formula.denote {D α : Type}
   | .exists_ v f => ∃ d : D, f.denote I (g.update v d) tval
 ```
 
-Cada caso troca um construtor de `Formula` pelo conectivo correspondente de `Prop` — o `conj` do dado vira o `∧` da proposição, e o `forall_` vira o `∀` do próprio Lean.
+Each case replaces a constructor of `Formula` with the corresponding connective of `Prop` — the data's `conj` becomes the proposition's `∧`, and `forall_` becomes Lean's own `∀`.
 
-O teorema a seguir nos diz que a denotação de uma fórmula conside com sua avaliação. Mas precisamos de uma hipótese que não aparecia em lógica proposicional. A função `eval` decide um quantificador percorrendo `dom`, então só podemos esperar que ele concorde com o `∀` do Lean, que fala de todo elemento do tipo `D` — se `dom` de fato listar todos eles. É isso que `hdom` exige.
+The following theorem tells us that the denotation of a formula agrees with its evaluation. However, we need a hypothesis that did not appear in propositional logic. The `eval` function decides a quantifier by traversing `dom`, so we can only expect it to agree with Lean's `∀`, which speaks of every element of type `D` — if `dom` indeed lists all of them. That is what `hdom` requires.
 
 ```lean
 theorem Formula.eval_iff_denote {D α : Type} [DecidableEq D]
@@ -868,7 +867,7 @@ theorem Formula.eval_iff_denote {D α : Type} [DecidableEq D]
              fun ⟨d, h⟩ => ⟨d, hdom d, h⟩⟩
 ```
 
-O teorema {name}`mem_vertices` é exatamente a hipótese `hdom` que o teorema {name}`Formula.eval_iff_denote` pede. As duas leituras de qualquer fórmula, portanto, concordam naquele modelo, e não sobra hipótese alguma aberta.
+The theorem {name}`mem_vertices` is exactly the hypothesis `hdom` that the theorem {name}`Formula.eval_iff_denote` asks for. The two readings of any formula, therefore, agree in that model, and no open hypothesis remains.
 
 ```lean
 theorem eval_iff_denote_B (I : Interp Vertex) (g : Assign Vertex)
@@ -878,10 +877,10 @@ theorem eval_iff_denote_B (I : Interp Vertex) (g : Assign Vertex)
   Formula.eval_iff_denote vertices mem_vertices I varVal g f
 ```
 
-A hipótese `hdom` é a contrapartida formal de uma limitação real de que só podemos calcular o valor de uma fórmula quantificada quando o domínio é finito.
+The hypothesis `hdom` is the formal counterpart of a real limitation: we can only compute the truth value of a quantified formula when the domain is finite.
 
-::::details  "Interpretação nos Naturais não é decidível"
-Considere o domínio dos naturais para interpretação da fórmula `∀x ∃y R[x,y]` que vimos acima. Fácil ver que a fórmula é verdadeira. Mas {name}`Formula.eval` precisa de uma {lean}`List Nat` que contenha *todos* os naturais. É fácil aceitar que não teríamos como provar que {lean}`∀ d : ℕ, d ∈ [0, 1, 2, 3, 4]`, justificando porque a avaliação de `∀x ∃y R[x,y]` não corresponde a denotação desta fórmula em `Prop`. Mas podemos provar esta afirmação.
+::::details "Interpretation over the Naturals is not decidable"
+Consider the domain of natural numbers for interpreting the formula `∀x ∃y R[x,y]` that we saw above. It is easy to see that the formula is true. However, {name}`Formula.eval` needs a {lean}`List Nat` that contains *all* natural numbers. It is easy to accept that we would have no way to prove {lean}`∀ d : ℕ, d ∈ [0, 1, 2, 3, 4]`, justifying why the evaluation of `∀x ∃y R[x,y]` does not correspond to the denotation of this formula in `Prop`. But we can prove this statement.
 
 ```lean
 theorem le_foldr_max :
@@ -901,10 +900,10 @@ theorem no_list_lists_Nat (dom : List Nat) :
   omega
 ```
 
-O lema auxiliar diz que todo elemento de uma lista de naturais é menor ou igual ao máximo da lista. Com ele, o candidato `dom.foldr max 0 + 1` não pode estar em `dom`: se estivesse, seria menor ou igual ao máximo, e é maior. Logo a hipótese `hdom` é insatisfazível quando `D` é `Nat`: não há domínio a fornecer, e a avaliação não tem como nem começar.
+The auxiliary lemma states that every element of a list of natural numbers is less than or equal to the maximum of the list. With it, the candidate `dom.foldr max 0 + 1` cannot be in `dom`: if it were, it would be less than or equal to the maximum, and it is greater. Therefore, the hypothesis `hdom` is unsatisfiable when `D` is `Nat`: there is no domain to provide, and evaluation cannot even begin.
 ::::
 
-Mas `denote` não depende de nenhuma lista. Ela traduz a fórmula numa proposição de Lean. Uma vez traduzida, a proposição pode ser provada sem recorrermos a noção de consequência lógica e construção de uma interpretação.
+However, `denote` does not depend on any list. It translates the formula into a Lean proposition. Once translated, the proposition can be proved without resorting to the notion of logical consequence and constructing an interpretation.
 
 ```lean
 theorem frm₂_is_valid_aux (I : Denot Nat) (g : Assign Nat)
@@ -919,9 +918,9 @@ theorem frm₂_is_valid (I : Denot Nat)
   exact ⟨a + 1, (hI a (a + 1)).mpr (by omega)⟩
 ```
 
-O teorema {name}`frm₂_is_valid_aux` é só tradução. Por isso `simp` fecha o teorema, sem nenhuma aritmética. O teorema {name}`frm₂_is_valid` é que demonstra, e é ele que precisa de matemática. A hipótese `hI` interpreta `R` como `<` em `Prop`, a testemunha de `∃y` é `a + 1`, e `omega` verifica que `a < a + 1`. Com isso, temos {name}`Formula.eval` que calcula, e por isso exige um domínio finito e dado. E {name}`Formula.denote` traduz para `Prop`.
+The theorem {name}`frm₂_is_valid_aux` is just translation. That is why `simp` closes the theorem, without any arithmetic. The theorem {name}`frm₂_is_valid` is what actually proves it, and it is the one that needs mathematics. The hypothesis `hI` interprets `R` as `<` in `Prop`, the witness for `∃y` is `a + 1`, and `omega` verifies that `a < a + 1`. Thus, we have {name}`Formula.eval` which computes, and therefore requires a given finite domain, and {name}`Formula.denote` which translates into `Prop`.
 
-A função {name}`Formula.denote` nos permite definir em `Prop` o que são fórmulas válidas, satisfatíveis e quando existe uma consequência lógica entre duas fórmulas.
+The {name}`Formula.denote` function allows us to define in `Prop` what valid and satisfiable formulas are, and when there is a logical consequence between two formulas.
 
 ```lean
 /-- A formula is valid when it is true in every structure
@@ -940,7 +939,7 @@ def Formula.Implies (f g : Formula Variable) : Prop :=
 ```
 
 ::::exercise (rating := 5) (name := "ex-fol-valid")
-Complete as provas dos exemplos abaixo. Note que uma das afirmações não é válida: para ela, vamos precisar da interpretação `intR` como testemunha onde a relação `R` é interpretada como o conjunto unitário `{(0,0)}`.
+Complete the proofs of the examples below. Note that one of the statements is not valid: for it, we will need the interpretation `intR` as a witness where the relation `R` is interpreted as the singleton set `{(0,0)}`.
 
 ```lean
 namespace ExValid
@@ -1000,7 +999,7 @@ end ExValid
 ::::
 
 ::::exercise (rating := 5) (name := "ex-fol-consequence")
-Complete as provas dos exemplos abaixo. Note que uma das consequências lógicas não é válida. Apeans para este exemplo vamos precisar da interpretação `intR`.
+Complete the proofs of the examples below. Note that one of the logical consequences is not valid. Only for this example will we need the interpretation `intR`.
 
 ```lean
 namespace ExEntailsOnlyVars
@@ -1044,7 +1043,7 @@ end ExEntailsOnlyVars
 ```
 ::::
 
-Definimos {name}`Formula.Valid` para {lean}`Formula Variable`, onde os argumentos dos predicados são apenas variáveis. Em {lean}`Formula Variable`, uma estrutura é o par $`\mathcal A = (D, I)`, o domínio e a interpretação dos símbolos predicativos. Quando há símbolos funcionais, a estrutura passa a ser a tripla $`\mathcal A = (D, I, F)`, em que $`F` interpreta cada símbolo funcional como uma função, da aridade correspondente, sobre o domínio. A definição abaixo torna isso explícito: ela quantifica também sobre {name}`FInterp`, e usa {name}`liftAssign` no lugar de {name}`varVal` para avaliar os termos.
+We defined {name}`Formula.Valid` for {lean}`Formula Variable`, where predicate arguments are only variables. In {lean}`Formula Variable`, a structure is the pair $`\mathcal A = (D, I)`, the domain and the interpretation of predicate symbols. When there are function symbols, the structure becomes the triple $`\mathcal A = (D, I, F)`, where $`F` interprets each function symbol as a function of the corresponding arity over the domain. The definition below makes this explicit: it also quantifies over {name}`FInterp`, and uses {name}`liftAssign` instead of {name}`varVal` to evaluate terms.
 
 ```lean
 /-- A formula with terms is valid when it is true in every
@@ -1054,10 +1053,10 @@ def Formula.ValidT (f : Formula Term) : Prop :=
     f.denote I g (liftAssign F)
 ```
 
-Até aqui, nossa noção de consequência lógica relaciona *duas* fórmulas. Mas o argumento mais comum tem várias premissas: dizemos que `C` é consequência de `P₁, …, Pₙ` quando toda estrutura que é modelo de todas as premissas também é modelo de $`C`. Assim como fizemos na seção {cref "pl"}[], no próximo exercício vamos definir a consequência lógica de um conjunto de premissas em uma conclusão.
+Up to this point, our notion of logical consequence relates *two* formulas. However, the most common argument has several premises: we say that `C` is a consequence of `P₁, …, Pₙ` when every structure that is a model of all the premises is also a model of $`C`. Just as we did in section {cref "pl"}[], in the next exercise we will define logical consequence from a list of premises to a conclusion.
 
 ::::exercise (rating := 2) (name := "ex-fol-implies-from-list")
-Assim como {name}`PL.Formula.impliesL` fez na seção {cref "pl"}[], complete a definição abaixo para que possamos falar de $`Δ ⊨ α`, a consequência lógica de uma lista de fórmulas. Use {name}`Formula.ValidT` e {name}`Formula.conjs`.
+Just as {name}`PL.Formula.impliesL` did in section {cref "pl"}[], complete the definition below so that we can speak of $`Δ ⊨ α`, the logical consequence of a list of formulas. Use {name}`Formula.ValidT` and {name}`Formula.conjs`.
 
 ```lean
 def Formula.ImpliesL (hs : List (Formula Term)) (c : Formula Term) : Prop :=
@@ -1066,7 +1065,7 @@ def Formula.ImpliesL (hs : List (Formula Term)) (c : Formula Term) : Prop :=
 ::::
 
 ::::exercise (rating := 5) (name := "ex-fol-entails")
-Complete os exemplos a seguir que envolvem provar a consequência lógica a partir de uma lista de premissas que envolvem fórmulas com termos. A segunda não vale, e para mostrar isso basta exibir um modelo das duas premissas que não satisfaça a conclusão.
+Complete the following examples, which involve proving logical consequence from a list of premises involving formulas with terms. The second one does not hold, and to show this it suffices to exhibit a model of the two premises that does not satisfy the conclusion.
 
 ```lean
 namespace ExEntailsTerms

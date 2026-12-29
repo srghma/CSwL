@@ -10,7 +10,7 @@ open CSwLMeta
 
 set_option verso.code.warnLineLength 100
 
-#doc (Manual) "Lógica Proposicional" =>
+#doc (Manual) "Propositional Logic" =>
 %%%
 tag := "pl"
 file := "PL"
@@ -20,14 +20,14 @@ file := "PL"
 namespace PL
 ```
 
-# Introdução
+# Introduction
 %%%
 tag := "pl-intro"
 %%%
 
-Na seção {cref "proof"}[] as fórmulas proposicionais foram escritas diretamente como termos do tipo `Prop`, e usando táticas construimos provas de proposições `α` a partir de um conjunto de hipóteses `Γ`. Isto é, mostramos como derivar `α` a partir de `Γ`, isto é `Γ ⊢ α`.
+In section {cref "proof"}[], propositional formulas were written directly as terms of type `Prop`, and using tactics we constructed proofs of propositions `α` from a set of hypotheses `Γ`. That is, we showed how to derive `α` from `Γ`, i.e., `Γ ⊢ α`.
 
-Em Lean, `Prop` é um tipo assim como qualquer particular proposição também é um tipo. A variável `h` abaixo pode ser entendida como um identificador para uma "prova qualquer" da proposição `p ∧ q`. E Lean adota o princípio da "irrelevância da prova", ou seja, Lean não distingue diferentes provas de uma proposição. Como consequência, o tipo `Prop` não é computável, não é um "dado" que pode ser manipulado. Por exemplo, não conseguimos extrair os componentes de uma conjunção `a ∧ b`. Lean sabe que todas as provas de `a ∧ b` são irrelevantes e iguais, então ele não permite que você use uma prova como qualquer outro dado de um `Type`. Não podemos, por exemplo, realizar casamento de padrões em `h` abaixo.
+In Lean, `Prop` is a type just as any particular proposition is also a type. The variable `h` below can be understood as an identifier for "any proof" of the proposition `p ∧ q`. And Lean adopts the principle of "proof irrelevance", meaning Lean does not distinguish different proofs of a proposition. As a consequence, the `Prop` type is not computable; it is not "data" that can be manipulated. For example, we cannot extract the components of a conjunction `a ∧ b`. Lean knows that all proofs of `a ∧ b` are irrelevant and equal, so it does not allow you to use a proof like any other data of a `Type`. We cannot, for example, pattern match on `h` below.
 
 ```lean +error
 def doesNotWork (p q : Prop) (h : p ∧ q) : Type :=
@@ -35,19 +35,19 @@ def doesNotWork (p q : Prop) (h : p ∧ q) : Type :=
   | And.intro ha _hb => ha
 ```
 
-Nesta seção, queremos manipular fórmulas e decidir quando uma fórmula `α` é consequência lógica de `β`, isto é, `β ⊨ α `. A noção de consequência lógica é semântica. Para toda possível escolha de valores verdade para os símbolos proposicionais em `α` e `β`, sempre que `β` for verdade, `α` deve ser verdade. Para _computar_ o valor verdade de uma fórmula, vamos precisar manipula a formula como dado, e calcular seu valor verdade a partir do mapeamento de variáveis proposicionais em valores verdade.
+In this section, we want to manipulate formulas and decide when a formula `α` is a logical consequence of `β`, that is, `β ⊨ α`. The notion of logical consequence is semantic. For every possible choice of truth values for the propositional symbols in `α` and `β`, whenever `β` is true, `α` must be true. To _compute_ the truth value of a formula, we will need to manipulate the formula as data, and calculate its truth value from a mapping of propositional variables to truth values.
 
-Em um problema com um número finito de proposições, e os números costumam ser pequenos o suficiente para que a análise sistemática de todas as combinações de valores verdade seja viável na prática.
+In a problem with a finite number of propositions, the numbers are usually small enough that a systematic analysis of all combinations of truth values is feasible in practice.
 
 
-# Sintaxe de Lógica Proposicional
+# Syntax of Propositional Logic
 %%%
 tag := "pl-syntax"
 %%%
 
-Para construir fórmulas, não poderemos mais usar a notação de Lean disponível para `Prop`. Quando escrevemos `p ∧ q`, o símbolo `∧` é um operador infixado (aparece no meio dos argumentos) e representa o construtor {lean}`And.intro` do tipo {lean}`And`. Os operadores, para serem usados de forma infixada, precisam ter um mecanismo de precedência para permitir que termos como `p ∧ q ∧ r` sejam interpretados como `p ∧ (q ∧ r)` e não `(p ∧ q) ∧ r`, ou seja, tenham sempre uma leitura não ambigua. Nada disso estará ao nosso dispor na sintaxe que iremos introduzir nesta seção.
+To construct formulas, we will no longer be able to use Lean's notation available for `Prop`. When we write `p ∧ q`, the symbol `∧` is an infix operator (it appears between the arguments) and represents the {lean}`And.intro` constructor of the {lean}`And` type. Operators, in order to be used in infix form, need a precedence mechanism to allow terms like `p ∧ q ∧ r` to be interpreted as `p ∧ (q ∧ r)` rather than `(p ∧ q) ∧ r`, that is, to always have an unambiguous reading. None of this will be available to us in the syntax we will introduce in this section.
 
-Nossas fórmulas serão representadas por termos do tipo indutivo `Formula`. Um átomo é identificado por um nome, e o nome é uma {lean}`String`.
+Our formulas will be represented by terms of the inductive type `Formula`. An atom is identified by a name, and the name is a {lean}`String`.
 
 ```lean
 inductive Formula where
@@ -60,7 +60,7 @@ inductive Formula where
   deriving DecidableEq, Repr
 ```
 
-Os construtores {name}`Formula.top` e {name}`Formula.bot` representam as proposições "sempre verdadeira" e "sempre falsa". São objetos sintáticos que serão sempre interpretados como os valores verdade {lean}`true` e {lean}`false` na semântica. Com este tipo, podemos representar fórmulas arbitrariamente complexas.
+The constructors {name}`Formula.top` and {name}`Formula.bot` represent the propositions "always true" and "always false". They are syntactic objects that will always be interpreted as the truth values {lean}`true` and {lean}`false` in the semantics. With this type, we can represent arbitrarily complex formulas.
 
 ```lean
 #eval
@@ -71,7 +71,7 @@ Os construtores {name}`Formula.top` e {name}`Formula.bot` representam as proposi
   Formula.conj f₁ f₂
 ```
 
-Como não temos símbolos infixados, não temos ambiguidade. As duas possíveis interpretações para a sentença ambigua em português "Maira é jovem e bonita ou triste" seriam:
+Since we do not have infix symbols, we have no ambiguity. The two possible interpretations for the ambiguous sentence "Maria is young and pretty or sad" would be:
 
 ```lean
 namespace Maria
@@ -90,11 +90,11 @@ end Maria
 We need to think how to use `Cslib.Logic.PL.Proposition` here instead of the local definitions.
 :::
 
-Na lógica proposicional (PL, "propotional logic"), uma *linguagem proposicional* é o conjunto de todas as fórmulas que podem ser construídas a partir de um *vocabulário* de símbolos não lógicos (os átomos representados por {lean}`Formula.atom`). Acima, a partir dos átomos construídos com as strings "MJ", "MB" e "MT", infinitas fórmulas de complexidade arbitrária podem ser construídas pela combinação dos demais construtores de {lean}`Formula`. Cada um destes construtores representam um operador lógico.
+In propositional logic (PL), a *propositional language* is the set of all formulas that can be constructed from a *vocabulary* of non-logical symbols (the atoms represented by {lean}`Formula.atom`). Above, from the atoms constructed with the strings "MJ", "MB", and "MT", infinitely many formulas of arbitrary complexity can be built by combining the remaining constructors of {lean}`Formula`. Each of these constructors represents a logical operator.
 
-Podemos também pensar que uma dada fórmula (ou conjunto de fórmulas) induz um vocabulário, o conjunto de todos os símbolos que ocorreram na fórmula (ou conjunto de fórmulas). No exemplo anterior, `j`, `b` e `t` são identificadores em Lean para termos do tipo {lean}`Formula`, representam fórmulas em PL mas não estão em PL, estão na metalinguagem. As strings "MJ", "MB" e "MT" são os nomes dos átomos usados nas formulas, o vocabulário destas fórmulas.
+We can also think of a given formula (or set of formulas) as inducing a vocabulary, the set of all symbols that occurred in the formula (or set of formulas). In the previous example, `j`, `b`, and `t` are Lean identifiers for terms of type {lean}`Formula`; they represent formulas in PL, but they are not in PL—they are in the metalanguage. The strings "MJ", "MB", and "MT" are the names of the atoms used in the formulas, the vocabulary of these formulas.
 
-A função `names` abaixo extrai o vocabulário de uma fórmula. A lista resultante deve estar ordenada e sem repetições.
+The `names` function below extracts the vocabulary of a formula. The resulting list must be sorted and without duplicates.
 
 ```lean
 def Formula.namesRaw : Formula → List String
@@ -113,7 +113,7 @@ example : Maria.form₁.names == ["MB", "MJ", "MT"] :=
 ```
 
 :::exercise (rating := 1) (name := "collect-atoms")
-Complete a definição da função `namesL` abaixo, que estende a função `names` para um conjunto de fórmulas. Se sua definição estiver correta, a prova do exemplo deve ser obtida diretamente com a tática {tactic}`native_decide`. Dica: não repita ordenações.
+Complete the definition of the `namesL` function below, which extends the `names` function to a list of formulas. If your definition is correct, the proof of the example should be obtained directly with the {tactic}`native_decide` tactic. Hint: do not repeat sorting.
 
 ```lean
 def Formula.namesL (fs : List Formula) : List String :=
@@ -126,7 +126,7 @@ example : Formula.namesL [Maria.form₁, Maria.form₂] == ["MB", "MJ", "MT"] :=
 :::
 
 :::exercise (rating := 1) (name := "collect-atoms-alternative")
-Complete a definição da função `Formula.names₁` com uma implementação alternativa para {lean}`Formula.names` que ao invés de eliminar duplicatas e ordenar no final da recursão, constrói a lista de saída sem duplicatas e ordenada. Se sua definição estiver correta, a prova do exemplo deve ser obtida diretamente com a tática {tactic}`native_decide`. Dica: não repita ordenações.
+Complete the definition of the `Formula.names₁` function with an alternative implementation for {lean}`Formula.names` that, instead of removing duplicates and sorting at the end of the recursion, builds the output list sorted and without duplicates. If your definition is correct, the proof of the example should be obtained directly with the {tactic}`native_decide` tactic. Hint: do not repeat sorting.
 
 ```lean
 def Formula.namesRaw₁ (f : Formula) (sofar : List String) : List String :=
@@ -154,7 +154,7 @@ example : Maria.form₁.names₁ == ["MB", "MJ", "MT"] :=
 :::
 
 
-Nem todos os conectivos precisam ser definidos como "primitivos". Como vimos no exercício {cref "implication-as-disj"}[], a implicação pode ser definida como uma disjunção. E a dupla implicação como uma conjunção de implicações.
+Not all connectives need to be defined as "primitives". As we saw in exercise {cref "implication-as-disj"}[], implication can be defined as a disjunction, and double implication (biconditional) as a conjunction of implications.
 
 ```lean
 def Formula.impl (f g : Formula) : Formula := .disj (.neg f) g
@@ -163,7 +163,7 @@ def Formula.iff (f g : Formula) : Formula :=
   .conj (Formula.impl f g) (Formula.impl g f)
 ```
 
-A conjunção e a disjunção são binárias. Poderiam receber uma lista de fórmulas `conj (fs : List Formula)`, mas um construtor que guarda uma `List Form` dentro do próprio tipo o torna um indutivo _nested_, mais complicado de manipular em Lean. Mas podemos definir funções que recebem listas de fórmulas e constrem conjunções e disjunções. Abaixo `top`/`bot` são a base da recursão de `conjs`/`disjs`.
+Conjunction and disjunction are binary. They could take a list of formulas `conj (fs : List Formula)`, but a constructor that stores a `List Formula` inside the type itself makes it a _nested_ inductive type, which is more complicated to manipulate in Lean. However, we can define functions that take lists of formulas and build conjunctions and disjunctions. Below, `top`/`bot` are the base cases of the recursion for `conjs`/`disjs`.
 
 ```lean
 def Formula.conjs : List Formula → Formula
@@ -177,7 +177,7 @@ def Formula.disjs : List Formula → Formula
   | f :: fs => .disj f (Formula.disjs fs)
 ```
 
-Note que {name}`Formula.bot` é o elemento neutro da disjunção, `bot ∨ a`. E {name}`Formula.top` é o elemento neutro da conjunção, `top ∧ a`. Uma conjunção vazia é sempre verdadeira, uma disjunção vazia é sempre falsa. O que sugere as implementações alternativas a seguir.
+Note that {name}`Formula.bot` is the neutral element of disjunction, `bot ∨ a`, and {name}`Formula.top` is the neutral element of conjunction, `top ∧ a`. An empty conjunction is always true, and an empty disjunction is always false. This suggests the following alternative implementations.
 
 ```lean
 def Formula.conjs₁ (fs : List Formula) : Formula :=
@@ -188,13 +188,13 @@ def Formula.disjs₁ (fs : List Formula) : Formula :=
 ```
 
 :::exercise (rating := 1) (name := "bangu-form")
-Três pessoas são suspeitas de torcer pelo Bangu F.C. Aparecido entrevistou os três, para tentar descobrir, e obteve os seguintes depoimentos:
+Three people are suspected of rooting for Bangu F.C. Aparecido interviewed the three of them to try to find out, and obtained the following statements:
 
-- Auro: Joaquim não torce pelo BFC e Cláudia torce pelo BFC.
-- Joaquim: Se Auro não torce pelo BFC, Cláudia também não torce pelo BFC.
-- Cláudia: Eu torço pelo BFC, mas pelo menos um dos outros não torce pelo BFC.
+- Auro: Joaquim does not root for BFC and Cláudia roots for BFC.
+- Joaquim: If Auro does not root for BFC, Cláudia does not root for BFC either.
+- Cláudia: I root for BFC, but at least one of the others does not root for BFC.
 
-Considerando que as fórmulas atômicas `A`, `J` e `C` representam, respectivamente, que Auro, Joaquim e Cláudia torcem pelo BFC, complete a formalização dos três depoimentos construindo as expressões correspondentes do tipo {name}`Formula`.
+Considering that the atomic formulas `A`, `J`, and `C` represent, respectively, that Auro, Joaquim, and Cláudia root for BFC, complete the formalization of the three statements by constructing the corresponding expressions of type {name}`Formula`.
 
 
 ```lean
@@ -213,7 +213,7 @@ end Bangu
 :::
 
 :::exercise (rating := 1) (name := "exclusive-or")
-A expressão `p ∨ q` é verdadeira mesmo quando `p` e `q` são ambos verdadeiros. Em português, "ou" costuma ser exclusivo, como em "Você pode ficar com o sorvete ou com o algodão-doce, mas não com os dois." Defina um conectivo `xor` para "ou exclusivo", usando os conectivos já definidos.
+The expression `p ∨ q` is true even when both `p` and `q` are true. In everyday language, "or" is often exclusive, as in "You can have the ice cream or the cotton candy, but not both." Define a connective `xor` for "exclusive or" using the already defined connectives.
 
 ```lean
 def Formula.xor (f g : Formula) : Formula :=
@@ -221,7 +221,7 @@ def Formula.xor (f g : Formula) : Formula :=
 ```
 :::
 
-Um termo do tipo {lean}`Formula` é um dado. Nenhum dos exercícios abaixo seriam possíveis em `Prop`. Não há como perguntar "quantos `∧` tem esta proposição" a um valor de tipo `Prop`, porque `Prop` não guarda a fórmula que o provou.  Vamos definir duas fórmulas para usar nos exercícios seguintes.
+A term of type {lean}`Formula` is data. None of the exercises below would be possible in `Prop`. There is no way to ask a value of type `Prop` "how many `∧` does this proposition have", because `Prop` does not store the formula that proved it. Let us define the following formulas to use in the next exercises.
 
 ```lean
 def form1 : Formula :=
@@ -237,7 +237,7 @@ def form3 : Formula :=
 ```
 
 :::exercise (rating := 1) (name := "count-operators")
-Implemente uma função `countOps` para contar o número de operadores lógicos de uma fórmula. A tática {tactic}`decide` é como pedir ao Lean para executar a decisão de uma proposição boleana e, se o resultado for true, transformar esse resultado em uma prova.
+Implement a function `countOps` to count the number of logical operators in a formula. The {tactic}`decide` tactic is like asking Lean to run the decision procedure for a Boolean proposition and, if the result is true, turn that result into a proof.
 
 ```lean
 def Formula.countOps : Formula → Nat :=
@@ -254,7 +254,7 @@ example : form2.countOps = 3 := solution!(by decide)
 :::
 
 :::exercise (rating := 1) (name := "formula-depth")
-Implemente uma função `depth` para calcular a profundidade da árvore de análise de uma fórmula.
+Implement a function `depth` to compute the depth of the parse tree of a formula.
 
 ```lean
 def Formula.depth : Formula → Nat :=
@@ -272,14 +272,14 @@ example : form2.depth = 3 := solution!(by decide)
 
 
 
-# Semântica de Lógica Proposicional
+# Semantics of Propositional Logic
 %%%
 tag := "pl-semantics"
 %%%
 
-Todas as regras de derivação que usamos na seção {cref "proof"}[] são justificadas por uma noção semântica de *consequência lógica*. Entendemos que `P` deve ser verdade sempre que `P ∧ Q` for verdade, para qualquer possível tradução de `P` e `Q` de volta para expressões em uma linguagem natural, por isso aceitamos `P ∧ Q ⊨ P`.  Para formalizar esta noção de "todas as possíveis traduções", vamos precisar de um processo para avaliar fórmulas lógicas em valores verdade.
+All the derivation rules we used in section {cref "proof"}[] are justified by a semantic notion of *logical consequence*. We understand that `P` must be true whenever `P ∧ Q` is true, for any possible translation of `P` and `Q` back into natural language expressions, which is why we accept `P ∧ Q ⊨ P`. To formalize this notion of "all possible translations", we will need a process to evaluate logical formulas to truth values.
 
-A partir de um mapeamento inicial de símbolos proposicionais em valores boleanos, o tipo {name}`Bool` em Lean, obtemos de forma recursiva o valor verdade de qualquer termo do tipo {name}`Formula`. Os construtores {name}`Formula.top` e {name}`Formula.bot` são constantes, nenhuma valoração os afeta. Podemos perceber que, de todos os casos da recursão, só o caso do átomo (construtor {name}`Formula.atom`) consulta a valoração passada; os outros casos apenas combinam os valores verdade das subfórmulas.
+From an initial mapping of propositional symbols to Boolean values, the {name}`Bool` type in Lean, we recursively obtain the truth value of any term of type {name}`Formula`. The constructors {name}`Formula.top` and {name}`Formula.bot` are constants; no valuation affects them. We can notice that, of all the cases in the recursion, only the atom case (constructor {name}`Formula.atom`) looks up the passed valuation; the other cases merely combine the truth values of the subformulas.
 
 ```lean
 /-- The evaluation of a formula `f`, given the function `value`
@@ -294,12 +294,12 @@ def Formula.eval (f : Formula) (value : String → Bool) : Bool :=
   | .disj g h => g.eval value || h.eval value
 ```
 
-A função {name}`Formula.eval` faz a recursão e recebe como parâmetro a função que dá o valor verdade de um átomo. Toda a semântica que construímos a seguir passa por {name}`Formula.eval`.
+The {name}`Formula.eval` function performs the recursion and takes as a parameter the function that gives the truth value of an atom. All the semantics we build below goes through {name}`Formula.eval`.
 
-Chamamos as fórmulas que são sempre verdade para qualquer valoração de suas variáveis proposicionais de *tautologias*, ou, simplesmente, fórmulas *válidas*. Se `α` é uma tautologia, significa que `⊨ α`, não depende de nenhuma hipótese para ser verdade. As fórmulas que são sempre falsas para toda valoração são chamadas de *contradições* (ou insatisfatíveis). Uma fórmula é *satisfatível* se há pelo menos uma valoração que a torna verdadeira. Uma fórmula é *contingente* se existe pelo menos uma valoração que torna a fórmula verdadeira e pelo menos uma que a torna falsa. Podemos concluir que se `α` é uma contradição, então `⊨ ¬ α` (sua negação é válida). Toda tautologia é satisfatível, mas nem toda fórmula satisfatível é uma tautologia.
+We call formulas that are always true for any valuation of their propositional variables *tautologies*, or simply *valid* formulas. If `α` is a tautology, it means `⊨ α`; it does not depend on any hypothesis to be true. Formulas that are always false for every valuation are called *contradictions* (or unsatisfiable). A formula is *satisfiable* if there is at least one valuation that makes it true. A formula is *contingent* if there is at least one valuation that makes the formula true and at least one that makes it false. We can conclude that if `α` is a contradiction, then `⊨ ¬ α` (its negation is valid). Every tautology is satisfiable, but not every satisfiable formula is a tautology.
 
 :::exercise (rating := 1) (name := "valuations")
-Construa as valorações `v₁` e `v₂` de tal forma que os exemplos possam ser provados com a tática {tactic}`decide` os exemplos seguintes.
+Construct the valuations `v₁` and `v₂` such that the following examples can be proved with the {tactic}`decide` tactic.
 
 ```lean
 namespace TestVals
@@ -335,7 +335,7 @@ end TestVals
 ```
 :::
 
-A seguir, definimos a função `allVals` que gera a lista de todas as valorações possíveis sobre o vocabulário de uma {name}`Formula`.
+Next, we define the `allVals` function that generates the list of all possible valuations over the vocabulary of a {name}`Formula`.
 
 ```lean
 abbrev Valuation := List (String × Bool)
@@ -355,7 +355,7 @@ def Formula.allVals (f : Formula) : List Valuation :=
   genVals f.names
 ```
 
-Com estas funções, podemos construir a tabela verdade de uma fórmula.
+With these functions, we can construct the truth table of a formula.
 
 ```lean
 #eval
@@ -363,7 +363,7 @@ Com estas funções, podemos construir a tabela verdade de uma fórmula.
  List.zip as (as.map (fun vs => form1.eval vs.toFun))
 ```
 
-Para decidir se uma fórmula é tautologia, satisfatível ou contradição, podemos percorrer todas as valorações possíveis, que são finitas, porque uma fórmula tem finitos átomos.
+To decide whether a formula is a tautology, satisfiable, or a contradiction, we can traverse all possible valuations, which are finite because a formula has finitely many atoms.
 
 ```lean
 def Formula.tautology (f : Formula) : Bool :=
@@ -380,14 +380,14 @@ def Formula.contradiction (f : Formula) : Bool :=
 #eval form1.satisfiable
 ```
 
-E como já sabemos do exercício {cref "implication-as-disj"}[], podemos mostrar que {name}`form3` é uma tautologia.
+And as we already know from exercise {cref "implication-as-disj"}[], we can show that {name}`form3` is a tautology.
 
 ```lean
 #eval form3.tautology
 ```
 
 :::exercise (rating := 1) (name := "ex-pl-contingent")
-Complete a definição de fórmula contingente. Para provar o exemplo, use {tactic}`native_decide`.
+Complete the definition of a contingent formula. To prove the example, use {tactic}`native_decide`.
 
 ```lean
 def Formula.contingent (f : Formula) : Bool :=
@@ -399,7 +399,7 @@ example : (Formula.atom "q").satisfiable := by
 :::
 
 :::exercise (rating := 1) (name := "ex-pl-satisfiable")
-Complete a definição de `F` que só deverá usar os átomos `p` e `q`. E prove o exemplo.
+Complete the definition of `F`, which should only use the atoms `p` and `q`, and prove the example.
 
 ```lean
 namespace ExSat
@@ -420,11 +420,11 @@ end ExSat
 ```
 :::
 
-A seguir, escrevemos implies para a relação de consequência lógica, chamando atenção para a relação entre `P ⊨ Q` e `⊨ P → Q`. Uma proposição `Q` é consequência lógica de `P` se, e somente se, a implicação `P → Q` é uma tautologia. Se `P → Q ≡ ¬ P ∨ Q ≡ ¬ (P ∧ ¬ Q)` então podemos também dizer que `P ⊨ Q` se e somente se `⊨ ¬ (P ∧ ¬ Q)`.
+Next, we write `implies` for the logical consequence relation, calling attention to the relationship between `P ⊨ Q` and `⊨ P → Q`. A proposition `Q` is a logical consequence of `P` if and only if the implication `P → Q` is a tautology. Since `P → Q ≡ ¬ P ∨ Q ≡ ¬ (P ∧ ¬ Q)`, we can also say that `P ⊨ Q` if and only if `⊨ ¬ (P ∧ ¬ Q)`.
 
-Podemos estender para uma consequência lógica de fórmulas `{P₁, …, Pₙ} ⊨ α`, indicando que toda valoração que torna as fórmulas `P₁, …, Pₙ` verdadeiras também torna `α` verdadeira. O que equivale afirmar que a implicação da conjunção das premissas na conclusão é válida `⊨ (P₁ ∧ … ∧ Pₙ) → α`.
+We can extend this to a logical consequence of formulas `{P₁, …, Pₙ} ⊨ α`, indicating that every valuation that makes the formulas `P₁, …, Pₙ` true also makes `α` true. This is equivalent to stating that the implication from the conjunction of the premises to the conclusion is valid: `⊨ (P₁ ∧ … ∧ Pₙ) → α`.
 
-Duas fórmulas `α` e `β` são *logicamente equivalentes*, escrevemos `α ≡ β`, se têm o mesmo valor de verdade para toda valoração possível. Segue da definição que todas as tautologias são logicamente equivalentes entre si, e o mesmo vale para as contradições.
+Two formulas `α` and `β` are *logically equivalent*, written `α ≡ β`, if they have the same truth value for every possible valuation. It follows from the definition that all tautologies are logically equivalent to each other, and the same holds for contradictions.
 
 ```lean
 def Formula.implies (f g : Formula) : Bool :=
@@ -435,7 +435,7 @@ def Formula.equivalent (f g : Formula) : Bool :=
 ```
 
 :::exercise (rating := 1) (name := "ex-pl-equiv")
-Complete os exemplos com fórmulas equivalentes mas sintaticamente diferentes de `F0`, `F1` e `F2`. Todos os `example` podem ser provados com a tática {tactic}`native_decide`. Suas fórmulas devem usar apenas os átomos  `p` e `q` já definidos.
+Complete the examples with formulas that are equivalent to, yet syntactically different from, `F0`, `F1`, and `F2`. All the `example`s can be proved with the {tactic}`native_decide` tactic. Your formulas should only use the already defined atoms `p` and `q`.
 
 ```lean
 namespace ExEquiv
@@ -460,7 +460,7 @@ end ExEquiv
 :::
 
 ::::exercise (rating := 2) (name := "implies-from-list")
-Nossa definição {name}`Formula.implies` relaciona duas fórmulas. Complete a definição abaixo para que possamos falar de `Γ ⊨ α`, a consequência lógica de um conjunto de fórmulas.
+Our definition {name}`Formula.implies` relates two formulas. Complete the definition below so that we can speak of `Γ ⊨ α`, the logical consequence of a list of formulas.
 
 ```lean
 def Formula.impliesL (hs : List Formula) (c : Formula) : Bool :=
@@ -469,7 +469,7 @@ def Formula.impliesL (hs : List Formula) (c : Formula) : Bool :=
 ::::
 
 ::::exercise (rating := 2) (name := "pl-consequence")
-Formalize as consequências lógicas abaixo completando o código como novos exemplos usnado termos do tipo {name}`Formula`. As duas primeiras já foram formalizada.
+Formalize the logical consequences below by completing the code as new examples using terms of type {name}`Formula`. The first two have already been formalized.
 
 1. `p ⊨ p ∨ q`
 2. `p, q ⊨ ¬ p`
@@ -477,7 +477,7 @@ Formalize as consequências lógicas abaixo completando o código como novos exe
 4. `¬q ⊨ p→q`
 5. `¬p, q→p ⊨ ¬q`
 
-Em todos os casos, para fechar ou não as provas, você só precisa da tática {tactic}`native_decide`. Note que quando existe consequência lógica, o tipo {lean}`Bool` pode ser promovido à `Prop` automaticamente pelo Lean, então você não precisa escrever `P.implies Q = true`, basta `P.implies Q`. Mas quando queremos mostrar que a consequência não é verdadeira, precisamos de `P.implies Q = false`.
+In all cases, to close the proofs, you only need the {tactic}`native_decide` tactic. Note that when logical consequence holds, the {lean}`Bool` type can be coerced to `Prop` automatically by Lean, so you do not need to write `P.implies Q = true`, just `P.implies Q`. However, when we want to show that the consequence does not hold, we need `P.implies Q = false`.
 
 ```lean
 namespace Cons
@@ -508,7 +508,7 @@ end Cons
 ::::
 
 :::exercise (rating := 1) (name := "bangu-proof")
-Complete a definição de `banguSolution` para que a fórmula represente a solução do problema dos torcedores do Bangu F.C. assumindo que os 3 depoimentos foram verdadeiros. A prova do exemplo é completada com {tactic}`native_decide`.
+Complete the definition of `banguSolution` so that the formula represents the solution to the Bangu F.C. supporters problem assuming that all 3 statements were true. The proof of the example is completed with {tactic}`native_decide`.
 
 ```lean
 namespace Bangu
@@ -523,14 +523,14 @@ end Bangu
 :::
 
 
-A semântica da lógica proposicional também pode ser dada na forma de atualizações sobre valorações. Fixe primeiro um conjunto de valorações como estado corrente e depois defina uma função de atualização que deixa apenas as valorações que satisfazem uma dada fórmula.
+The semantics of propositional logic can also be given in the form of updates on valuations. First fix a set of valuations as the current state and then define an update function that keeps only the valuations that satisfy a given formula.
 
 ```lean
 def update (vals : List Valuation) (f : Formula) : List Valuation :=
   vals.filter (fun v => f.eval v.toFun)
 ```
 
-Atualizar o estado de todas as valorações com uma contradição não deixa nada; atualizar com uma tautologia não tira nada. Atualizar com uma fórmula contingente tira alguma coisa, e atualizar com sua negação tira o complemento.
+Updating the state of all valuations with a contradiction leaves nothing; updating with a tautology removes nothing. Updating with a contingent formula removes something, and updating with its negation removes the complement.
 
 ```lean
 #eval form1.allVals
@@ -540,12 +540,12 @@ Atualizar o estado de todas as valorações com uma contradição não deixa nad
 ```
 
 
-# Tradução de `Formula` em `Prop`
+# Translation of `Formula` into `Prop`
 %%%
 tag := "pl-to-prop"
 %%%
 
-Dadas as definições da sintaxe e semântica de `PL`, Podemos provar alguns meta-teoremas sobre elas. Nos capítulos seguintes, estes resultados não serão necessariamente úteis, mas mostram que nossas definições estão consistentes. Os teoremas a seguir estão no nível da linguagem Lean, isto quer dizer que não são teoremas na linguagem `PL` mas sobre a linguagem `PL`. Abaixo provamos dois teoremas. O teorema `top_equiv_taut` diz que toda tautologia é equivalente a {name}`Formula.top`. O teorema `neg_taut_is_contradiction` diz que se uma fórmula é uma tautologia, sua negação é uma contradição.
+Given the definitions of the syntax and semantics of `PL`, we can prove some meta-theorems about them. In the following chapters, these results will not necessarily be used, but they show that our definitions are consistent. The following theorems are at the level of the Lean language, meaning they are not theorems in the `PL` language, but about the `PL` language. Below we prove two theorems. The theorem `top_equiv_taut` states that every tautology is equivalent to {name}`Formula.top`. The theorem `neg_taut_is_contradiction` states that if a formula is a tautology, its negation is a contradiction.
 
 ```lean
 namespace MetaTheorems
@@ -564,7 +564,7 @@ theorem neg_taut_is_contradiction (f : Formula) :
   simp [List.all_eq_true]
 ```
 
-E também podemos provar o princípio da contraposição. Temos que `F₁ ⊨ F₂` se e somente se `¬ F₂ ⊨ ¬F₁`. Expandindo a definição de {name}`Formula.implies` e {name}`Formula.satisfiable`, temos o enunciado do teorema `contraposition_principle₁`. A prova dele é direta, corresponde a avaliação da definição de {name}`Formula.eval` seguida da aplicação da comutativade da conjunção boleana. Mas ele não é o princípio diretamente.
+And we can also prove the contraposition principle. We have that `F₁ ⊨ F₂` if and only if `¬ F₂ ⊨ ¬F₁`. Expanding the definition of {name}`Formula.implies` and {name}`Formula.satisfiable`, we get the statement of theorem `contraposition_principle₁`. Its proof is direct, corresponding to evaluating the definition of {name}`Formula.eval` followed by applying the commutativity of Boolean conjunction. However, it is not the principle directly.
 
 ```lean
 theorem contraposition_principle₁ (F₁ F₂ : Formula) (v : Valuation) :
@@ -574,7 +574,7 @@ theorem contraposition_principle₁ (F₁ F₂ : Formula) (v : Valuation) :
   exact Bool.and_comm _ _
 ```
 
-O teorema `contraposition_principle₂`, por outro lado, corresponde exatamente ao enunciado do princípio. Mas, para prová-lo, precisamos de alguns passos adicionais. Primeiro precisamos provar que todas as valorações possíveis para `F₁` coincidem com as de `F₂`. esta é nossa hipótese `hv`. Também precisamos mostrar que se duas listas são permutações entre si, então ordená-las irá produzir a mesma lista. Este é o teorema auxiliar `mergeSort_eq_of_perm`. A notação `List.perm_append_comm.dedup` corresponde a uma composição de provas. Lean resolve para a composição de {name}`List.Perm.dedup` com {name}`List.perm_append_comm`. Como o leitor pode imaginar, estes resultados auxiliares combinados com alguns outros teoremas adicionais, seriam suficientes para melhor automação da prova de `contraposition_principle₂` e outros teoremas ainda mais relevantes sobre `PL`. Mas nosso objetivo é somente ilustrar a capacidade de Lean em provar estes resultados. Finalmente, sugerimos que o leitor consulte {citep Bib.LLR}[] ou navegue pelas definições no seu editor, se desejar entender os todos os teoremas e tácticas usadas nas provas a seguir.
+Theorem `contraposition_principle₂`, on the other hand, corresponds exactly to the statement of the principle. However, to prove it, we need a few additional steps. First, we need to prove that all possible valuations for `F₁` coincide with those of `F₂`; this is our hypothesis `hv`. We also need to show that if two lists are permutations of each other, then sorting them will produce the same list; this is the auxiliary theorem `mergeSort_eq_of_perm`. The notation `List.perm_append_comm.dedup` corresponds to a composition of proofs; Lean resolves it to the composition of {name}`List.Perm.dedup` with {name}`List.perm_append_comm`. As the reader can imagine, these auxiliary results combined with some other additional theorems would be sufficient for better automation of the proof of `contraposition_principle₂` and other even more relevant theorems about `PL`. However, our goal is only to illustrate Lean's ability to prove these results. Finally, we suggest that the reader consult {citep Bib.LLR}[] or navigate through the definitions in their editor if they wish to understand all the theorems and tactics used in the following proofs.
 
 ```lean
 theorem mergeSort_eq_of_perm {xs ys : List String}
@@ -601,7 +601,7 @@ theorem contraposition_principle₂ (F₁ F₂ : Formula) :
 end MetaTheorems
 ```
 
-Finalmente, o mapeamento de {lean}`Formula` em `Prop` pode ser definido como uma função que interpreta cada fórmula como a proposição que ela afirma, dado um mapeamento de átomos em `Bool`.
+Finally, the mapping from {lean}`Formula` into `Prop` can be defined as a function that interprets each formula as the proposition it asserts, given a mapping of atoms into `Bool`.
 
 ```lean
 def Formula.denote (f : Formula) (v : String → Bool) : Prop :=
@@ -614,7 +614,7 @@ def Formula.denote (f : Formula) (v : String → Bool) : Prop :=
   | .disj g h => g.denote v ∨ h.denote v
 ```
 
-Repare no que cada caso faz: ele troca um construtor de {lean}`Formula` pelo conectivo correspondente de `Prop`. O {lean}`Formula.conj` do dado vira o `∧` da proposição, o {name}`Formula.neg` vira o `¬`. O teorema que fecha o capítulo diz que as duas leituras concordam. Dada uma valoração, computar o valor verdade de uma fórmula resulta em `true` exatamente quando a proposição resultande da fórmula para a mesma valoração tem prova.
+Notice what each case does: it replaces a constructor of {lean}`Formula` with the corresponding connective of `Prop`. The data's {lean}`Formula.conj` becomes the proposition's `∧`, and {name}`Formula.neg` becomes `¬`. The theorem that closes the chapter says that the two readings agree: given a valuation, computing the truth value of a formula results in `true` if and only if the proposition resulting from the formula for the same valuation has a proof.
 
 ```lean
 open Formula in

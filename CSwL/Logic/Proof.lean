@@ -9,28 +9,28 @@ open CSwLMeta
 
 set_option verso.code.warnLineLength 100
 
-#doc (Manual) "Provas em Lean" =>
+#doc (Manual) "Proofs in Lean" =>
 %%%
 tag := "proof"
 file := "Proof"
 %%%
 
-Neste capítulo vamos falar sobre o tipo `Prop` em Lean para representação de proposições lógicas em tipos dependentes. A representação de proposições e construção de provas é o que torna Lean um assistente de prova, além de linguagem de programação. Vamos apresentar provas como termos e a construção de provas com táticas.
+In this chapter, we will talk about the `Prop` type in Lean for representing logical propositions in dependent types. The representation of propositions and the construction of proofs is what makes Lean a proof assistant, in addition to a programming language. We will present proofs as terms and the construction of proofs with tactics.
 
-Supomos conhecida a lógica proposicional e a de predicados — sintaxe, semântica, e a noção de consequência. Para uma apresentação a partir do início, ver {citep Bib.enderton2001}[].
+We assume familiarity with propositional and predicate logic — syntax, semantics, and the notion of consequence. For an introduction from the beginning, see {citep Bib.enderton2001}[].
 
 ```lean
 namespace Proof
 ```
 
-# O Tipo {lean}`Prop` e Provas
+# The {lean}`Prop` Type and Proofs
 %%%
 tag := "proof-prop"
 %%%
 
-O que diferencia Lean de outras linguagens como Python ou Java, é a capacidade de usarmos a mesma linguagem para programar funções e escrever provas sobre estas funções.
+What differentiates Lean from other languages like Python or Java is the ability to use the same language to program functions and write proofs about these functions.
 
-Uma proposição é um enunciado que pode ser verdadeiro ou falso. O enunciado `1 = 1` é verdadeiro, enquanto `square₁ 12 = 2` é falso. Toda proposição é um tipo em `Prop` {citep Bib.FAA2025}[]. Podemos declarar proposições, mas não podemos _avaliar_ uma proposição. Note que perguntar pelo tipo não é o mesmo que decidir se ela é verdadeira.
+A proposition is a statement that can be true or false. The statement `1 = 1` is true, while `square₁ 12 = 2` is false. Every proposition is a type in `Prop` {citep Bib.FAA2025}[]. We can declare propositions, but we cannot _evaluate_ a proposition. Note that asking for its type is not the same as deciding whether it is true.
 
 ```lean
 def p₁ : Prop := 1 = 1
@@ -42,15 +42,15 @@ open IntroL in
 #check square₁ 12 = 2
 ```
 
-Em Lean, proposições são tipos e provas são termos desses tipos. Ou seja, provar algo é exatamente o mesmo ato de construir um valor em `Prop`. Por isso a forma mais direta de provar é escrever o termo à mão, do mesmo jeito que definimos qualquer função. Provar `1 = 1` é exibir um termo de tipo `1 = 1`, exatamente o que o construtor {name}`refl` do tipo {lean}`Eq` faz abaixo. Este tipo representa a relação de igualdade. Podemos notar que declarar um teorema é muito parecido com declarar uma função, como vimos no capítulo {cref "lean"}[].
+In Lean, propositions are types and proofs are terms of those types. That is, proving something is the exact same act as constructing a value in `Prop`. Therefore, the most direct way to prove something is to write the term by hand, just as we define any function. Proving `1 = 1` is exhibiting a term of type `1 = 1`, which is exactly what the {name}`refl` constructor of the {lean}`Eq` type does below. This type represents the equality relation. We can note that declaring a theorem is very similar to declaring a function, as we saw in chapter {cref "lean"}[].
 
 ```lean
 theorem OneEqSelf : 1 = 1 := Eq.refl 1
 ```
 
-Acontece que, para propriedades um pouco menos triviais, o termo para provar uma proposição pode ficar grande e pouco natural de escrever manualmente. É aí que entra a palavra `by`. Ela introduz um _modo_ chamado 'tactic mode' onde usamos uma pequena linguagem de comandos (táticas) em que descrevemos como a prova deve ser montada e deixamos o Lean construir o termo por nós.
+However, for slightly less trivial properties, the term to prove a proposition can become large and unnatural to write manually. That is where the word `by` comes in. It introduces a _mode_ called 'tactic mode' where we use a small language of commands (tactics) in which we describe how the proof should be assembled and let Lean build the term for us.
 
-A tática {tactic}`rfl` prova igualdades quando os dois lados são iguais por definição, isto é, quando Lean consegue reduzi-los até a mesma expressão por computação. Essa redução inclui, por exemplo, a expansão de definições, a aplicação de funções e a avaliação de `let`. Isso é uma consequência importante da fundação de Lean em _Calculus of Inductive Constructions_ (CIC) {citep Bib.nederpelt2014}[]: expressões de tipos e programas podem ser computadas e comparadas por redução. Assim, `rfl` é frequentemente usado para dizer que os dois lados são iguais porque são o mesmo valor depois de reduzir o código. O comando `#print double_theorem` irá mostrar que a tática {tactic}`rfl` construiu o termo {name}`Eq.refl`.
+The {tactic}`rfl` tactic proves equalities when both sides are equal by definition, that is, when Lean can reduce them to the same expression by computation. This reduction includes, for example, unfolding definitions, function application, and `let` evaluation. This is an important consequence of Lean's foundation in the _Calculus of Inductive Constructions_ (CIC) {citep Bib.nederpelt2014}[]: type expressions and programs can be computed and compared by reduction. Thus, `rfl` is often used to say that both sides are equal because they are the same value after reducing the code. The `#print double_theorem` command will show that the {tactic}`rfl` tactic constructed the term {name}`Eq.refl`.
 
 ```lean
 def double (n : Nat) := n + n
@@ -58,7 +58,7 @@ def double (n : Nat) := n + n
 theorem double_theorem : double 5 = 5 + 5 := by rfl
 ```
 
-A tática {tactic}`rfl` só funciona quando os dois lados são idênticos por definição. Para propriedades que exigem leis algébricas (como a comutatividade da multiplicação), precisamos aplicar teoremas específicos, como {name}`Nat.mul_comm`.
+The {tactic}`rfl` tactic only works when both sides are identical by definition. For properties that require algebraic laws (such as the commutativity of multiplication), we need to apply specific theorems, such as {name}`Nat.mul_comm`.
 
 ```lean
 example (z : Nat) : (λ x ↦ 2 * x) z = (fun y => 2 * y) z := by
@@ -70,7 +70,7 @@ example (z : Nat) : (λ x ↦ 2 * x) z = (fun y => y * 2) z := by
 
 ::::exercise (rating := 1) (name := "rfl-arithmetic")
 
-Complete a prova abaixo usando a tática {tactic}`rfl`. Esta é a primeira prova do [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4/). O leitor está convidado a jogar NNG para uma boa introdução a provas no Lean.
+Complete the proof below using the {tactic}`rfl` tactic. This is the first proof of the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4/). The reader is invited to play NNG for a good introduction to proofs in Lean.
 
 ```lean
 example (x q : Nat) : 37 * x + q = 37 * x + q :=
@@ -78,7 +78,7 @@ example (x q : Nat) : 37 * x + q = 37 * x + q :=
 ```
 ::::
 
-# Lógica Proposicional em Lean
+# Propositional Logic in Lean
 %%%
 tag := "proof-pl"
 %%%
@@ -87,12 +87,12 @@ tag := "proof-pl"
 namespace PL
 ```
 
-Os conectivos lógicos  `∧`, `∨`, `→`, `↔` e `¬` estão disponíveis diretamente no Lean, de modo que uma fórmula proposicional pode ser representada como uma proposição em Lean. Isso nos fornece uma ponte conveniente entre a semântica da linguagem natural e o raciocínio formal. Podemos traduzir o conteúdo semântico de uma sentença para uma proposição em Lean e, em seguida, usar Lean para verificar se uma conclusão decorre de um conjunto de hipóteses.
+The logical connectives `∧`, `∨`, `→`, `↔`, and `¬` are available directly in Lean, so a propositional formula can be represented as a proposition in Lean. This provides us with a convenient bridge between natural language semantics and formal reasoning. We can translate the semantic content of a sentence into a proposition in Lean and then use Lean to verify whether a conclusion follows from a set of hypotheses.
 
 ::::exercise (rating := 1) (name := "prop-exchange")
-Se o câmbio cair, temos inflação. Se as exportações crescerem, diminuímos o déficit. O câmbio cai ou diminuímos o déficit. Logo, temos inflação ou as exportações crescem.
+If the exchange rate falls, we have inflation. If exports grow, we reduce the deficit. The exchange rate falls or we reduce the deficit. Therefore, we have inflation or exports grow.
 
-complete a definição `exchange` para formalizar o parágrafo anterior. Você deverá usar as variáveis proposicionais declaradas para `p` (câmbio cai), `q` (temos inflação), `r` (exportações crescem) e `s` (diminuimos o déficit) para construir a proposição esperada.
+Complete the definition `exchange` to formalize the previous paragraph. You should use the declared propositional variables for `p` (exchange rate falls), `q` (we have inflation), `r` (exports grow), and `s` (we reduce the deficit) to construct the expected proposition.
 
 ```lean
 namespace Exchange
@@ -107,20 +107,20 @@ def exchange : Prop :=
 end Exchange
 ```
 
-O leitor mais observador irá notas que o argumento do parágrafo é inválido. Mas a sua negação também não vale em geral. Isto é, a fórmula que obtivemos acima é verdadeira em alguns casos e falsa em outros.
+The more observant reader will note that the argument in the paragraph is invalid. But its negation does not hold in general either. That is, the formula we obtained above is true in some cases and false in others.
 ::::
 
-Chamamos "sistema dedutivo" um conjunto das regras de dedução. Existem vários sistemas dedutivos. A formalização de Prop em Lean corresponde a implementação do sistema chamado *dedução natural* definido por Gerhard Gentzen em 1930. Usando as regras de dedução natural, podemos provar que uma fórmula `α` pode ser derivada a partir de um conjunto de fórmulas `Γ`, dizemos que `Γ ⊢ α`. Dizemos que `⊢ α` quando a fórmula `α` é válida, uma tautologia.
+We call a set of deduction rules a "deductive system". There are several deductive systems. The formalization of `Prop` in Lean corresponds to the implementation of the system called *natural deduction* defined by Gerhard Gentzen in 1930. Using the rules of natural deduction, we can prove that a formula `α` can be derived from a set of formulas `Γ`, written `Γ ⊢ α`. We say `⊢ α` when the formula `α` is valid, a tautology.
 
-Neste sistema dedutivo, cada conectivo vem com dois tipos de regra. As de *introdução*, que dizem como construir uma prova cuja conclusão usa o conectivo, e as de *eliminação*, que dizem como usar uma prova cuja hipótese o usa.
+In this deductive system, each connective comes with two types of rules: *introduction* rules, which tell us how to construct a proof whose conclusion uses the connective, and *elimination* rules, which tell us how to use a proof whose hypothesis uses it.
 
 ```lean
 variable {P Q R : Prop}
 ```
 
-A regra de introdução de `→` diz que para provar `P → Q`, supomos `P` e derivamos `Q`. A tatica `intro` move o antecedente para as hipóteses.
+The introduction rule for `→` states that to prove `P → Q`, we assume `P` and derive `Q`. The `intro` tactic moves the antecedent into the hypotheses.
 
-A regra de eliminação é a chamada regra *modus ponens*. A partir de `P → Q` e de `P`, podemos concluir `Q`. O termo Lean `h hP` já é a prova de `Q`. A tática `apply` faz o mesmo de trás para frente, ela transforma o objetivo `Q` no novo objetivo `P`. A {tactic}`exact` fecha a prova fornecendo a hipótese cujo tipo coincide com o tipo do objetivo. A {tactic}`assumption` busca automaticamente se alguma hipótese do contexto coincide com o objetivo, sem que seja necessário nomeá-la explicitamente.
+The elimination rule is the so-called *modus ponens* rule. From `P → Q` and `P`, we can conclude `Q`. The Lean term `h hP` is already a proof of `Q`. The `apply` tactic does the same thing backwards; it transforms the goal `Q` into the new goal `P`. {tactic}`exact` closes the proof by providing the hypothesis whose type matches the goal's type. {tactic}`assumption` automatically searches whether any hypothesis in the context matches the goal, without needing to name it explicitly.
 
 ```lean
 example : P → (Q → P) := by
@@ -136,7 +136,7 @@ example (h₁ : P → Q) (h₂ : Q → R) : P → R := by
 example (h : P → Q) (hP : P) : Q := h hP
 ```
 
-Para a conjunção, provar `P ∧ Q` depende de uma prova de `P` e de uma prova de `Q`. A tática {tactic}`constructor` divide o objetivo em dois novos objetivos; o construtor anônimo `⟨_, _⟩` faz o mesmo em forma de termo. A eliminação de `∧` em `P ∧ Q` significa que podemos concluir `P` ou `Q`. São duas regras, e em Lean são as projeções `.1` (ou `.left`) e `.2` (ou `.right`). A tática `obtain` desmonta a hipótese de uma vez, dando nome às duas partes.
+For conjunction, proving `P ∧ Q` depends on a proof of `P` and a proof of `Q`. The {tactic}`constructor` tactic splits the goal into two new goals; the anonymous constructor `⟨_, _⟩` does the same in term form. The elimination of `∧` in `P ∧ Q` means that we can conclude `P` or `Q`. There are two rules, and in Lean they are the projections `.1` (or `.left`) and `.2` (or `.right`). The `obtain` tactic destructures the hypothesis at once, naming both parts.
 
 
 ```lean
@@ -155,7 +155,7 @@ example (h : P ∧ Q) : Q ∧ P := by
 example (h : P ∧ Q) : Q ∧ P := ⟨h.2, h.1⟩
 ```
 
-A disjunção `∨` é *inclusiva*: `P ∨ Q` é verdadeira também quando `P` e `Q` são ambas verdadeiras. Para provar `P ∨ Q` basta provar um dos dois lados. São duas regras, e os construtores {name}`Or.inl` (aplicado pela tática {tactic}`left`) e {name}`Or.inr` (aplicado pela tática {tactic}`right`) formalizam elas. A regra de eliminação da disjunção é o teorema {name}`Or.elim`, a chamada "prova por casos". Dada a hipótese `P ∨ Q`, não sabemos qual das duas proposições é verdadeira. Portanto, para concluir `R`, precisamos provar `R` em ambos os casos (assumindo `P` no primeiro e `Q` no segundo). A tática {tactic}`cases` gera exatamente esses dois cenários.
+Disjunction `∨` is *inclusive*: `P ∨ Q` is also true when both `P` and `Q` are true. To prove `P ∨ Q`, it suffices to prove one of the two sides. There are two rules, and the constructors {name}`Or.inl` (applied by the {tactic}`left` tactic) and {name}`Or.inr` (applied by the {tactic}`right` tactic) formalize them. The elimination rule for disjunction is the theorem {name}`Or.elim`, the so-called "proof by cases". Given the hypothesis `P ∨ Q`, we do not know which of the two propositions is true. Therefore, to conclude `R`, we need to prove `R` in both cases (assuming `P` in the first and `Q` in the second). The {tactic}`cases` tactic generates exactly these two scenarios.
 
 ```lean
 example (hP : P) : P ∨ Q := by
@@ -168,7 +168,7 @@ example (h : P ∨ Q) : Q ∨ P := by
   | inr hQ => left; exact hQ
 ```
 
-Não há um conectivo primitivo para a negação: `¬ P` é notação para `P → False` onde `False` é a proposição que não possui prova. Desta forma, a introdução da negação usa a mesma regra da introdução da implicação `→`. Para provar `¬P`, supomos `P` para derivar `False`. A eliminação é a eliminação de `→`. A regra que a tradição chama de *ex falso quodlibet* (princípio da explosão), a partir de uma contradição ou de uma premissa falsa, qualquer conclusão pode ser deduzida. `False.elim` em Lean. As duas juntas são `absurd`.
+There is no primitive connective for negation: `¬ P` is notation for `P → False`, where `False` is the proposition that has no proof. Thus, negation introduction uses the same rule as implication introduction `→`. To prove `¬P`, we assume `P` to derive `False`. Elimination is the elimination of `→`. The rule traditionally called *ex falso quodlibet* (principle of explosion)—from a contradiction or a false premise, any conclusion can be deduced—is `False.elim` in Lean. Both together are `absurd`.
 
 ```lean
 example (h : P → Q) : ¬Q → ¬P := by
@@ -180,7 +180,7 @@ example (h : False) : P := False.elim h
 example (hP : P) (hn : ¬P) : Q := absurd hP hn
 ```
 
-A bicondicional `P ↔ Q` é definida como a conjunção das duas implicações ((P → Q) ∧ (Q → P)), a tática {tactic}`constructor` evoca {name}`Iff.intro` que transforma o objetivo da prova em duas provas, uma para cada implicação. Os parâmetros do construtor explicam as regras de eliminação, duas regras dado tratar-se de uma conjunção de implicações, {name}`Iff.mpr` e {name}`Iff.mp`.
+The biconditional `P ↔ Q` is defined as the conjunction of the two implications `((P → Q) ∧ (Q → P))`; the {tactic}`constructor` tactic invokes {name}`Iff.intro`, which transforms the proof goal into two proofs, one for each implication. The constructor parameters explain the elimination rules, two rules since it is a conjunction of implications: {name}`Iff.mpr` and {name}`Iff.mp`.
 
 ```lean
 example : P ∧ Q ↔ Q ∧ P := by
@@ -191,10 +191,10 @@ example : P ∧ Q ↔ Q ∧ P := by
 example (h : P ↔ Q) (hP : P) : Q := h.mp hP
 ```
 
-Até este ponto, todas as regras que utilizamos pertencem à *lógica construtiva* (ou intuicionista). Nela, provar uma disjunção `P ∨ Q` exige construir explicitamente uma prova de `P` ou uma prova de `Q`. Não é permitido afirmar que "um dos dois é verdade" sem saber qual. Em particular, a lógica construtiva não assume que toda proposição é necessariamente verdadeira ou falsa. A *lógica clássica* acrescenta o princípio do terceiro excluído, {name}`Classical.em`, que afirma que para qualquer proposição `P`, vale `P ∨ ¬P`. A partir desse princípio, derivamos duas táticas fundamentais para provas clássicas:
+Up to this point, all the rules we have used belong to *constructive* (or intuitionistic) logic. In it, proving a disjunction `P ∨ Q` requires explicitly constructing a proof of `P` or a proof of `Q`. It is not permitted to claim that "one of the two is true" without knowing which one. In particular, constructive logic does not assume that every proposition is necessarily true or false. *Classical logic* adds the law of excluded middle, {name}`Classical.em`, which states that for any proposition `P`, `P ∨ ¬P` holds. From this principle, we derive two fundamental tactics for classical proofs:
 
-- {tactic}`by_cases`. Quando usamos `by_cases (hP : P)`, o objetivo atual é dividido em dois casos independentes, um assumindo `hP : P` (`P` é verdadeiro) e outro assumindo `hP : ¬P` (`P` é falso).
-- {tactic}`by_contra`: Realiza a prova por redução ao absurdo. Para provar `P`, supõe-se que `¬ P` e o objetivo torna-se derivar uma contradição (False).
+- {tactic}`by_cases`. When we use `by_cases (hP : P)`, the current goal is split into two independent cases, one assuming `hP : P` (`P` is true) and the other assuming `hP : ¬P` (`P` is false).
+- {tactic}`by_contra`: Performs a proof by contradiction (reductio ad absurdum). To prove `P`, we assume `¬ P` and the goal becomes deriving a contradiction (`False`).
 
 ```lean
 example : P ∨ ¬P := Classical.em P
@@ -211,8 +211,7 @@ example (h : ¬¬P) : P := by
 ```
 
 ::::exercise (rating := 2) (name := "de-morgan")
-Uma das leis de De Morgan vale construtivamente; a outra precisa do terceiro
-excluído.
+One of De Morgan's laws holds constructively; the other requires the law of excluded middle.
 
 ```lean
 example : ¬(P ∨ Q) ↔ (¬P ∧ ¬Q) := solution!(by
@@ -239,7 +238,7 @@ example : ¬(P ∧ Q) ↔ (¬P ∨ ¬Q) := solution!(by
 
 
 ::::exercise (rating := 1) (name := "contrapositive")
-Prove a contrapositiva. Só uma das direções precisa de raciocínio clássico.
+Prove the contrapositive. Only one of the directions requires classical reasoning.
 
 ```lean
 example : (P → Q) ↔ (¬Q → ¬P) := solution!(by
@@ -254,7 +253,7 @@ example : (P → Q) ↔ (¬Q → ¬P) := solution!(by
 
 
 ::::exercise (rating := 2) (name := "implication-as-disj")
-Complete a prova abaixo. Note que esta prova precisa do fragmento clássico. Tente usar {tactic}`by_cases`.
+Complete the proof below. Note that this proof requires the classical fragment. Try using {tactic}`by_cases`.
 
 ```lean
 example (P Q : Prop) : (P → Q) → ¬ P ∨ Q := by
@@ -270,7 +269,7 @@ example (P Q : Prop) : (P → Q) → ¬ P ∨ Q := by
 
 
 ::::exercise (rating := 1) (name := "and-comm")
-Prove que a conjunção é comutativa.
+Prove that conjunction is commutative.
 
 ```lean
 example (P Q : Prop) : P ∧ Q ↔ Q ∧ P := by
@@ -289,7 +288,7 @@ example (P Q : Prop) : P ∧ Q ↔ Q ∧ P := by
 ::::
 
 ::::exercise (rating := 1) (name := "implication-transitivity")
-Complete a prova abaixo.
+Complete the proof below.
 
 ```lean
 example (P Q R : Prop) (h : P → Q) (h2 : Q → R) : P → R := by
@@ -302,7 +301,7 @@ example (P Q R : Prop) (h : P → Q) (h2 : Q → R) : P → R := by
 ::::
 
 ::::exercise (rating := 1) (name := "unfold-direct-proof")
-Em algumas provas, podemos precisar expandir uma definição antes de qualquer outro passo de manipulação dos conectivos lógicos. Logo após introduzir o antecedente da implicação como hipótese, considere `unfold E at h` para expandir a definição de `E` na hipótese recém introduzida `h`. Feche a prova com a táctica {tactic}`linarith`.
+In some proofs, we may need to unfold a definition before any other step of manipulating logical connectives. Right after introducing the antecedent of the implication as a hypothesis, consider `unfold E at h` to unfold the definition of `E` in the newly introduced hypothesis `h`. Close the proof with the {tactic}`linarith` tactic.
 
 ```lean
 def E (x y : Nat) : Prop := x = y
@@ -316,7 +315,7 @@ example (x : Nat) : E x 1 → x ≠ 2 := by
 ::::
 
 ::::exercise (rating := 1) (name := "unfold-rw-conjunction")
-Na prova abaixo, o antecedente da implicação precisa ser transformado em hipótese, digamos `h`. Em seguida podemos expandir a definição de `E`. Neste momento, {tactic}`linarith` já fecharia a prova. Mas sugerimos uma solução mais manual, obter duas novas hipóteses `h1` e `h2` a partir de `h` (eliminação da conjunção). A partir dai, podemos reescrever o _goal_ com as hipóteses da forma `h : α = β` com `rewrite [h]` quer irá reescrever o _goal_ trocando as ocorrências de `α` por `β`. Finalmente, fechamos a prova com {tactic}`rfl`. Experimente também a variação de `rewrite` chamada `rw`, que tenta aplicar {tactic}`rfl` logo após as reescritas.
+In the proof below, the antecedent of the implication needs to be turned into a hypothesis, say `h`. Then we can unfold the definition of `E`. At this point, {tactic}`linarith` would already close the proof. However, we suggest a more manual solution: obtain two new hypotheses `h1` and `h2` from `h` (conjunction elimination). From there, we can rewrite the _goal_ with hypotheses of the form `h : α = β` using `rewrite [h]`, which will rewrite the _goal_ by replacing occurrences of `α` with `β`. Finally, we close the proof with {tactic}`rfl`. Also try the variation of `rewrite` called `rw`, which attempts to apply {tactic}`rfl` right after the rewrites.
 
 ```lean
 example (x y : Nat) : E x 0 ∧ E y 0 → x = y := by
@@ -331,19 +330,19 @@ example (x y : Nat) : E x 0 ∧ E y 0 → x = y := by
 
 
 ::::exercise (rating := 2) (name := "dresses")
-Três irmãs — Ana, Maria e Cláudia — foram a uma festa com vestidos de cores diferentes. Uma vestiu azul, a outra branco, e a terceira, preto. Chegando à festa, o anfitrião perguntou quem era cada uma delas.
+Three sisters — Ana, Maria, and Cláudia — went to a party wearing dresses of different colors. One wore blue, another white, and the third black. Arriving at the party, the host asked who each of them was.
 
-- A de azul respondeu: "Ana é a que está de branco";
-- A de branco disse: "Eu sou Maria";
-- A de preto respondeu: "Cláudia é quem está de branco".
+- The one in blue answered: "Ana is the one wearing white";
+- The one in white said: "I am Maria";
+- The one in black answered: "Cláudia is the one wearing white".
 
-O anfitrião foi capaz de identificar cada irmã considerando que:
+The host was able to identify each sister considering that:
 
-- Ana sempre diz a verdade;
-- Maria às vezes diz a verdade;
-- Cláudia nunca diz a verdade.
+- Ana always tells the truth;
+- Maria sometimes tells the truth;
+- Cláudia never tells the truth.
 
-Para começar, vamos introduzir variáveis do tipo `Prop`, cada uma delas representando uma proposição. São 3 pessoas e 3 cores. Vamos representar "Ana veste azul" por `Aa` e assim por diante.
+To begin, let us introduce variables of type `Prop`, each representing a proposition. There are 3 people and 3 colors. We will represent "Ana wears blue" by `Aa`, and so on.
 
 ```lean
 namespace Dresses
@@ -351,9 +350,9 @@ namespace Dresses
 variable (Aa Ab Ap Ma Mb Mp Ca Cb Cp  : Prop)
 ```
 
-A ideia é que as condições do problema sejam traduzidas em fórmulas proposicionais. Por exemplo, podemos formalizar a sentença "Ana veste azul, branco ou preto" como {lean}`Aa ∨ Ab ∨ Ap`. Note que a fórmula não foi obtida diretamente a partir da construção linguística original, uma oração coordenando seus constituintes no predicado. Intuitivamente, a sentença foi antes interpretada como três orações coordenadas: "Ana veste azul ou Ana veste branco ou Ana veste preto".
+The idea is that the conditions of the problem are translated into propositional formulas. For example, we can formalize the sentence "Ana wears blue, white, or black" as {lean}`Aa ∨ Ab ∨ Ap`. Note that the formula was not obtained directly from the original linguistic construction, a clause coordinating its constituents in the predicate. Intuitively, the sentence was instead interpreted as three coordinated clauses: "Ana wears blue or Ana wears white or Ana wears black".
 
-A formalização completa do problema deve levar em consideração não apenas o que foi dito explicitamente mas algumas condições implicitamente assumidas. Primeiro que cada irmã veste uma das cores.
+The complete formalization of the problem must take into account not only what was said explicitly, but also some implicitly assumed conditions. First, that each sister wears one of the colors.
 
 ```lean
 variable (hA : Aa ∨ Ab ∨ Ap)
@@ -361,7 +360,7 @@ variable (hM : Ma ∨ Mb ∨ Mp)
 variable (hC : Ca ∨ Cb ∨ Cp)
 ```
 
-Em seguida, que cada vestido é de alguma das irmãs.
+Next, that each dress belongs to one of the sisters.
 
 ```lean
 variable (ha : Ma ∨ Aa ∨ Ca)
@@ -369,7 +368,7 @@ variable (hb : Ab ∨ Mb ∨ Cb)
 variable (hp : Ap ∨ Mp ∨ Cp)
 ```
 
-Também precisaremos formalizar que uma irmã veste apenas um vestido e que um vestido é vestido por apenas uma irmã.
+We will also need to formalize that each sister wears only one dress and that each dress is worn by only one sister.
 
 ```lean
 variable (hA1 : (Aa → ¬ Ab ∧ ¬ Ap) ∧ (Ab → ¬ Aa ∧ ¬ Ap) ∧ (Ap → ¬ Aa ∧ ¬ Ab))
@@ -381,7 +380,7 @@ variable (hb1 : (Mb → ¬ Ab ∧ ¬ Cb) ∧ (Cb → ¬ Ab ∧ ¬ Mb) ∧ (Ab �
 variable (hp1 : (Mp → ¬ Ap ∧ ¬ Cp) ∧ (Cp → ¬ Ap ∧ ¬ Mp) ∧ (Ap → ¬ Mp ∧ ¬ Cp))
 ```
 
-Finalmente, a partir das perguntas feitas para as irmãs, podemos extrair as seguintes proposições. Da primeira pergunta, extraímos `h1` e `h2`. Na segunda pergunta extraímos `h3` e da terceira pergunta, `h4` e `h5`.  O leitor pode conferir como estas proposições foram extraídas considerando cada possível irmã respondendo a cada pergunta.
+Finally, from the questions asked to the sisters, we can extract the following propositions. From the first question, we extract `h1` and `h2`. From the second question, we extract `h3`, and from the third question, `h4` and `h5`. The reader can check how these propositions were extracted by considering each possible sister answering each question.
 
 ```lean
 variable (h1 : Aa → Ab)
@@ -393,7 +392,7 @@ variable (h4 : Ap → Cb)
 variable (h5 : Cp → ¬ Cb)
 ```
 
-Complete a prova do teorema, provando que o problema dos vestidos tem a solução onde Ana veste preto, Cláudia veste branco e Maria veste azul. A declaração `include ... in` irá incluir as variáveis declaradas (as hipóteses) anteriormente que efetivamente são necessárias como parâmetros para o teorema seguinte. A inclusão de hipóteses desnecessárias irá emitir um alerta, mas não um erro.
+Complete the proof of the theorem, proving that the dresses problem has the solution where Ana wears black, Cláudia wears white, and Maria wears blue. The `include ... in` declaration will include the previously declared variables (the hypotheses) that are actually needed as parameters for the following theorem. Including unnecessary hypotheses will emit a warning, but not an error.
 
 ```lean
 include hA ha hC1 h1 h3 h4 in
@@ -440,14 +439,14 @@ end Dresses
 end PL
 ```
 
-# As Regras dos Quantificadores em Lean
+# Quantifier Rules in Lean
 %%%
 tag := "proof-quantifiers"
 %%%
 
-O tipo {lean}`Prop` não está limitado ao raciocínio proposicional; ele também nos permite representar proposições da lógica de primeira ordem. Como vimos, o Lean é fundamentado na teoria dos tipos, na qual toda variável pertence a algum tipo. Podemos entender um tipo como o "universo" ou "domínio de discurso" da lógica formal. No entanto, como veremos, há uma diferença importante: enquanto a lógica de primeira ordem clássica exige que o domínio de interpretação seja sempre um conjunto não-vazio, em Lean um tipo não precisa ser necessariamente habitado.
+The {lean}`Prop` type is not limited to propositional reasoning; it also allows us to represent propositions of first-order logic. As we saw, Lean is founded on type theory, in which every variable belongs to some type. We can understand a type as the "universe" or "domain of discourse" of formal logic. However, as we will see, there is an important difference: while classical first-order logic requires the domain of interpretation to always be a non-empty set, in Lean a type does not necessarily have to be inhabited.
 
-A expressividade de {lean}`Prop` vai além de lógica de primeira ordem. Poderíamos ainda falar de lógicas [polissortidas](https://en.wikipedia.org/wiki/First-order_logic) onde poderíamos ter mais de um tipo usado em uma mesma expressão lógica. Por exemplo, podemos querer usar a lógica de primeira ordem para geometria, com quantificadores sobre pontos e linhas. Mas nesta seção, nos restringimos os predicados a um único universo `U`.
+The expressiveness of {lean}`Prop` goes beyond first-order logic. We could also speak of [many-sorted](https://en.wikipedia.org/wiki/First-order_logic) logics where we could have more than one type used in the same logical expression. For example, we might want to use first-order logic for geometry, with quantifiers over points and lines. However, in this section, we restrict predicates to a single universe `U`.
 
 ```lean
 section FOL
@@ -456,9 +455,9 @@ variable (U : Type)
 variable (P Q : U → Prop)
 ```
 
-Seguindo a estrutura da seção anterior, explicaremos quatro novas regras: duas para o quantificador universal (`∀`) e duas para o existencial (`∃`).
+Following the structure of the previous section, we will explain four new rules: two for the universal quantifier (`∀`) and two for the existential quantifier (`∃`).
 
-A introdução de `∀` estabelece que, para provar que uma propriedade vale para todo `x`, basta tomar um `x` arbitrário e demonstrar que a propriedade se aplica a ele. Em modo de tática, usamos a mesma tática {tactic}`intro`, mas agora ela adiciona um novo objeto no contexto, também como variável do tipo apropriado, em vez de uma hipótese do tipo {lean}`Prop`. A eliminação de `∀` é feita por aplicação direta: se temos uma prova `h : ∀ x, P x` e um objeto `d`, a aplicação `h d` nos fornece uma prova de `P d`, desde que os tipos obviamente sejam compatíveis.
+The introduction of `∀` establishes that, to prove that a property holds for all `x`, it suffices to take an arbitrary `x` and demonstrate that the property applies to it. In tactic mode, we use the same {tactic}`intro` tactic, but now it adds a new object to the context, also as a variable of the appropriate type, instead of a hypothesis of type {lean}`Prop`. The elimination of `∀` is done by direct application: if we have a proof `h : ∀ x, P x` and an object `d`, the application `h d` gives us a proof of `P d`, provided the types are compatible.
 
 ```lean
 example (h : ∀ x, P x) : ∀ y, P y := by
@@ -466,7 +465,7 @@ example (h : ∀ x, P x) : ∀ y, P y := by
   exact h n
 ```
 
-A introdução de `∃` exige uma testemunha (o objeto que satisfaz a propriedade). Em modo de tática, a tática {tactic}`use` substitui a variável quantificada pelo objeto fornecido e deixa como novo objetivo a prova de que tal objeto satisfaz o predicado. Em modo de termo, isso é feito pelo construtor {name}`Exists.intro`.
+The introduction of `∃` requires a witness (the object that satisfies the property). In tactic mode, the {tactic}`use` tactic replaces the quantified variable with the provided object and leaves as a new goal the proof that such object satisfies the predicate. In term mode, this is done by the {name}`Exists.intro` constructor.
 
 ```lean
 example (y : U) (h : P y) : ∃ x, P x :=
@@ -476,7 +475,7 @@ example (y : U) (h : P y) : ∃ x, P x := by
   use y
 ```
 
-A eliminação de `∃` é a regra mais delicada. De `∃ x, P x` sabe-se que há uma testemunha, mas não sabemos qual elemento do domínio usar. A tática {tactic}`obtain` aplica o teorema {name}`Exists.elim`, introduzindo a testemunha com um nome no contexto, junto com a propriedade que ela satisfaz.
+The elimination of `∃` is the most delicate rule. From `∃ x, P x` we know that there is a witness, but we do not know which element of the domain to use. The {tactic}`obtain` tactic applies the theorem {name}`Exists.elim`, introducing the witness with a name in the context, along with the property it satisfies.
 
 ```lean
 example (h : ∃ x, P x ∧ Q x) : ∃ x, Q x := by
@@ -490,9 +489,9 @@ example (h : ∃ x, P x ∧ Q x) : ∃ x, Q x := by
   exact ⟨d, hQ⟩
 ```
 
-Tendo apresentado as regras de introdução e eliminação dos quantificadores, é importante observar como o Lean trata a existência de valores em um tipo na prática.
+Having presented the introduction and elimination rules for quantifiers, it is important to observe how Lean treats the existence of values in a type in practice.
 
-A demonstração abaixo de `(∀ x, P x) → ∃ x, P x` só é válida se declararmos previamente uma variável `u : U`. Isso evidencia uma diferença sutil entre a lógica de primeira ordem tradicional e a implementação no Lean: enquanto a dedução natural clássica assume implicitamente que o universo de discurso é sempre não-vazio, no Lean um tipo pode ser vazio (não-habitado). Assim, para instanciar a testemunha com `use u`, precisamos fornecer a suposição explícita de que existe ao menos um elemento `u : U`. Uma outra forma de ter o mesmo efeito seria demandar que o tipo `U` implemente a classe {name}`Nonempty`.
+The proof below of `(∀ x, P x) → ∃ x, P x` is only valid if we previously declare a variable `u : U`. This highlights a subtle difference between traditional first-order logic and its implementation in Lean: while classical natural deduction implicitly assumes that the universe of discourse is always non-empty, in Lean a type can be empty (uninhabited). Thus, to instantiate the witness with `use u`, we need to provide the explicit assumption that there exists at least one element `u : U`. Another way to achieve the same effect would be to require that the type `U` implements the {name}`Nonempty` class.
 
 ```lean
 variable (u : U)
@@ -504,7 +503,7 @@ example: (∀ x , P x) → ∃ x, P x := by
 ```
 
 ::::exercise (rating := 2) (name := "forall-exists-swap")
-Prove o exemplo abaixo e reflita sobre porque não podemos substituir `→` por `↔`.
+Prove the example below and reflect on why we cannot replace `→` with `↔`.
 
 ```lean
 example {U : Type} (R : U → U → Prop) :
@@ -518,7 +517,7 @@ example {U : Type} (R : U → U → Prop) :
 ::::
 
 ::::exercise (rating := 1) (name := "exists-witness")
-Prove que `∃ n : Nat, n + n = 10`, exibindo a testemunha. Você pode usar {name}`Exists.intro`.
+Prove that `∃ n : Nat, n + n = 10`, exhibiting the witness. You can use {name}`Exists.intro`.
 
 ```lean
 example : ∃ n : Nat, n + n = 10 := by
@@ -533,14 +532,14 @@ end FOL
 ```
 
 
-# Argumentos Inválidos e Contraexemplos
+# Invalid Arguments and Counterexamples
 %%%
 tag := "proof-counterexamples"
 %%%
 
-Considere o argumento: "se chover, a rua fica molhada. A rua está molhada. Logo, choveu."
+Consider the argument: "if it rains, the street gets wet. The street is wet. Therefore, it rained."
 
-Com `p` para "chove" e `q` para "a rua fica molhada", podemos formalizá-lo como fizemos no exercício {cref "prop-exchange"}[].
+With `p` for "it rains" and `q` for "the street gets wet", we can formalize it as we did in exercise {cref "prop-exchange"}[].
 
 ```lean
 namespace WetStreet
@@ -552,7 +551,7 @@ def wetStreet : Prop := ((p → q) ∧ q) → p
 #check wetStreet
 ```
 
-Como `p` e `q` foram declaradas com `variable`, a definição `wetStreet` não se refere a uma proposição fixa. Lean acrescenta essas variáveis como argumentos da definição, como mostra o `#check`. Por isso precisamos escrever `wetStreet p q` para obter uma proposição, só depois de receber as duas proposições ela se torna uma proposição. Nos `example` a seguir, dentro do mesmo `namespace`, `p` e `q` são também argumentos, de modo que provar `¬ wetStreet p q` significa provar `∀ p q, ¬ wetStreet p q`. Isso é impossível: se `p` for verdadeira, a conclusão vale e a implicação inteira é verdadeira. Depois de {tactic}`unfold` e {tactic}`intro`, ficamos com a hipótese `h` e o objetivo `False`, e nada no contexto nos permite prosseguir.
+Since `p` and `q` were declared with `variable`, the definition `wetStreet` does not refer to a fixed proposition. Lean adds these variables as arguments to the definition, as `#check` shows. That is why we need to write `wetStreet p q` to obtain a proposition; only after receiving both propositions does it become a proposition. In the following `example`s, within the same `namespace`, `p` and `q` are also arguments, so proving `¬ wetStreet p q` means proving `∀ p q, ¬ wetStreet p q`. This is impossible: if `p` is true, the conclusion holds and the entire implication is true. After {tactic}`unfold` and {tactic}`intro`, we are left with the hypothesis `h` and the goal `False`, and nothing in the context allows us to proceed.
 
 ```lean +error
 example : ¬ wetStreet p q := by
@@ -561,7 +560,7 @@ example : ¬ wetStreet p q := by
   -- we can't finish it
 ```
 
-Já `¬ ∀ p q, wetStreet p q` afirma que `wetStreet` *não* é verdadeira para todas as escolhas de `p` e `q`. Para prová-la basta exibir uma única escolha que torne as premissas verdadeiras e a conclusão falsa, um contraexemplo: não chove (`p` é `False`) e, ainda assim, a rua está molhada (`q` é `True`). A proposição `True` é a que sempre vale, e sua prova é `True.intro`. Na prova abaixo, `apply h False True` reduz o objetivo `False` à tarefa de provar as premissas para essa escolha.
+On the other hand, `¬ ∀ p q, wetStreet p q` states that `wetStreet` is *not* true for all choices of `p` and `q`. To prove it, it suffices to exhibit a single choice that makes the premises true and the conclusion false, a counterexample: it does not rain (`p` is `False`) and yet the street is wet (`q` is `True`). The proposition `True` is the one that always holds, and its proof is `True.intro`. In the proof below, `apply h False True` reduces the goal `False` to the task of proving the premises for this choice.
 
 ```lean
 example : ¬ ∀ p q, wetStreet p q := by
@@ -575,17 +574,17 @@ example : ¬ ∀ p q, wetStreet p q := by
 end WetStreet
 ```
 
-A tática {tactic}`trivial` tenta fechar o goal com algumas outras táticas e teoremas simples. `True.intro` está no conjunto dos teoremas usados. Uma fórmula como `wetStreet`, verdadeira para algumas escolhas das variáveis e falsa para outras, é chamada _contingente_. O mesmo acontece com a fórmula `exchange` do exercício `prop-exchange`.
+The {tactic}`trivial` tactic tries to close the goal using a few other tactics and simple theorems. `True.intro` is in the set of theorems used. A formula like `wetStreet`, which is true for some choices of variables and false for others, is called _contingent_. The same holds for the formula `exchange` from exercise `prop-exchange`.
 
 
-# Provas por Indução
+# Proofs by Induction
 %%%
 tag := "proof-induction"
 %%%
 
-Uma das ferramentas fundamentais no Lean é a tática {tactic}`induction`. Em vez de provar uma propriedade para elementos individuais, ela permite demonstrar que uma afirmação é válida para todos os valores de um tipo indutivo (como os `Nat`).
+One of the fundamental tools in Lean is the {tactic}`induction` tactic. Instead of proving a property for individual elements, it allows demonstrating that a statement holds for all values of an inductive type (such as `Nat`).
 
-Considere o exemplo abaixo de uma prova por indução. Primeiro, demonstramos a propriedade para o caso onde `n` é o termo {name}`Nat.zero`. Em seguida, provamos o passo indutivo, quando `n` é um termo gerado pelo construtor {name}`Nat.succ` e quando assumimos que a propriedade vale para um `a` (armazenada na hipótese de indução `ih`) e demonstramos que ela se mantém para o seu sucessor `a + 1`.
+Consider the example below of a proof by induction. First, we demonstrate the property for the case where `n` is the term {name}`Nat.zero`. Next, we prove the inductive step, when `n` is a term generated by the constructor {name}`Nat.succ`, where we assume that the property holds for an `a` (stored in the induction hypothesis `ih`) and demonstrate that it holds for its successor `a + 1`.
 
 ```lean
 example (n : Nat) : n + 0 = n := by
@@ -595,14 +594,14 @@ example (n : Nat) : n + 0 = n := by
     linarith
 ```
 
-# Extensionalidade de Funções
+# Function Extensionality
 %%%
 tag := "proof-funext"
 %%%
 
-Uma função pode ser compreendida sob duas perspectivas. Na perspectiva extensional, a função é vista como uma relação ou tabela de mapeamento — o conjunto de todos os pares de entrada e saída, como a tabela `{(0, 32), (100, 212), ...}`. Na perspectiva intensional, a função é o próprio algoritmo ou instrução que calcula a saída a partir da entrada, como a expressão {lean}`λ x ↦ x * 9 / 5 + 32`, uma "receita" que gera a tabela sem precisar enumerá-la.
+A function can be understood from two perspectives. From the extensional perspective, a function is seen as a relation or mapping table — the set of all input-output pairs, such as the table `{(0, 32), (100, 212), ...}`. From the intensional perspective, a function is the algorithm or instruction itself that computes the output from the input, such as the expression {lean}`λ x ↦ x * 9 / 5 + 32`, a "recipe" that generates the table without needing to enumerate it.
 
-No Lean, o comando `def` sempre define funções no sentido intensional. No entanto, duas definições intencionalmente distintas podem representar a mesma função no sentido extensional, desde que produzam a mesma saída para cada entrada. É esse o princípio da extensionalidade de funções: a tática {tactic}`funext` transforma o objetivo de provar que duas funções são iguais (`f = g`) no objetivo de demonstrar que elas coincidem para todo ponto do domínio para o qual são definidas.
+In Lean, the `def` command always defines functions in the intensional sense. However, two intensionally distinct definitions can represent the same function in the extensional sense, as long as they produce the same output for every input. This is the principle of function extensionality: the {tactic}`funext` tactic transforms the goal of proving that two functions are equal (`f = g`) into the goal of demonstrating that they agree at every point of the domain on which they are defined.
 
 ```lean
 def double₁ (x : Nat) := 2 * x
@@ -614,19 +613,19 @@ example : double₁ = double₂ := by
   exact (Nat.two_mul n)
 ```
 
-# Outras Táticas
+# Other Tactics
 %%%
 tag := "proof-tactics"
 %%%
 
-No Lean, as táticas {tactic}`decide` e {tactic}`native_decide` têm a mesma ideia básica. São usadas para provar uma proposição por computação, como existe uma instância {name}`Decidable`. Mas executam essa computação de formas diferentes. A {tactic}`decide` executa dentro do próprio kernel do Lean. É simples e totalmente baseada na redução dos termos para formas normais do Lean, mas pode ser lenta para computações grandes. A {tactic}`native_decide` faz a mesma decisão, porém compila a computação para código nativo antes de executá-la.
+In Lean, the {tactic}`decide` and {tactic}`native_decide` tactics share the same basic idea. They are used to prove a proposition by computation, provided there is a {name}`Decidable` instance. However, they execute this computation in different ways. {tactic}`decide` executes inside Lean's own kernel. It is simple and entirely based on reducing terms to Lean's normal forms, but it can be slow for large computations. {tactic}`native_decide` makes the same decision, but compiles the computation to native code before executing it.
 
 ```lean
 example : (List.range 100000).length = 100000 := by
   native_decide
 ```
 
-A tática {tactic}`simp` (de _simplificar_) reescreve o _goal_ repetidamente usando uma coleção de igualdades e equivalências já provadas na biblioteca, chamadas _lemas de simplificação_, como `n + 0 = n`, `xs ++ [] = xs` ou `(p ∧ p) ↔ p`. Ela continua reescrevendo enquanto algum lema se aplica e, se o _goal_ se reduzir a algo trivialmente verdadeiro, a prova é fechada. Entre colchetes, podemos acrescentar outros fatos à coleção: hipóteses do contexto ou nomes de definições, que passam a ser expandidas como faria {tactic}`unfold`. A variante `simp only [...]` usa *apenas* os fatos listados, o que torna o passo mais previsível. Assim como `unfold E at h`, a forma `simp at h` simplifica a hipótese `h` em vez do _goal_; se `h` se reduzir a `False`, a prova termina.
+The {tactic}`simp` tactic (short for _simplify_) repeatedly rewrites the _goal_ using a collection of equalities and equivalences already proved in the library, called _simp lemmas_, such as `n + 0 = n`, `xs ++ [] = xs`, or `(p ∧ p) ↔ p`. It continues rewriting as long as some lemma applies and, if the _goal_ reduces to something trivially true, the proof is closed. In square brackets, we can add other facts to the collection: hypotheses from the context or names of definitions, which are then unfolded just as {tactic}`unfold` would do. The variant `simp only [...]` uses *only* the listed facts, which makes the step more predictable. Just like `unfold E at h`, the form `simp at h` simplifies the hypothesis `h` instead of the _goal_; if `h` reduces to `False`, the proof finishes.
 
 ```lean
 example (xs : List Nat) : (xs ++ []).length + 0 = xs.length := by
@@ -642,7 +641,7 @@ example (n : Nat) (h : n + 0 ≠ n) : False := by
   simp at h
 ```
 
-Como {tactic}`simp` esconde quais lemas usou, é melhor reservá-la para passos rotineiros e escrever à mão as etapas que importam para o argumento. Outras táticas, como {tactic}`omega`, aparecerão em momentos específicos dos capítulos seguintes e serão explicadas à medida que se fizerem necessárias.
+Since {tactic}`simp` hides which lemmas it used, it is better to reserve it for routine steps and write out by hand the steps that matter for the argument. Other tactics, such as {tactic}`omega`, will appear at specific points in the following chapters and will be explained as needed.
 
 
 ```lean

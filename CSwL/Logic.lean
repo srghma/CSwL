@@ -3,6 +3,8 @@ import Bib
 import CSwL.Logic.Proof
 import CSwL.Logic.PL
 import CSwL.Logic.FOL
+import CSwL.Logic.SOL
+import CSwL.Logic.HOL
 
 import VersoManual
 
@@ -25,3 +27,7 @@ O capítulo tem três seções. Em {cref "proof"}[] vamos usar Lean como assiste
 {include 1 CSwL.Logic.PL}
 
 {include 1 CSwL.Logic.FOL}
+
+{include 1 CSwL.Logic.SOL}
+
+{include 1 CSwL.Logic.HOL}
